@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استوديو خطوط بيانات ETL ببايثون | Python ETL Pipeline Studio — المبرمج مرتضى</title>
+<meta name="description" content="Build real ETL pipelines in your browser: filter, derive, cast, fill, dedupe, sort, group-by, join — then export CSV/JSON, pipeline config and runnable Python code. By Programmer Mortada.">
+<style>
+:root{--bg:#060a17;--bg2:#0c1330;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.15);--txt:#f2f5ff;--mut:#a7b2d8;--acc:#22d3ee;--acc2:#a78bfa;--grn:#34d399;--amb:#fbbf24;--red:#fb7185;--r:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1000px 600px at 85% -10%,#1e2a6b 0,transparent 60%),radial-gradient(800px 500px at 0% 25%,#083344 0,transparent 55%),linear-gradient(160deg,var(--bg),var(--bg2));color:var(--txt);min-height:100vh}
+a{color:var(--acc)}button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 90px}
+.glass{background:var(--card);border:1px solid var(--line);border-radius:var(--r);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+header.hero{padding:26px 22px;position:relative;overflow:hidden;animation:rise .6s ease both}
+header.hero::after{content:"";position:absolute;inset:auto -60px -90px auto;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fda4af,#e11d48 55%,#881337);opacity:.26;filter:blur(2px);animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{margin:0 0 6px;font-size:clamp(24px,4.5vw,40px);line-height:1.25}
+.sub{color:var(--mut);max-width:780px;line-height:1.8;margin:0}
+.badge{display:inline-flex;gap:6px;align-items:center;background:var(--card2);border:1px solid var(--line);padding:5px 12px;border-radius:999px;font-size:13px;margin-bottom:12px}
+.toprow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;position:relative;z-index:1}
+.langbtn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#06101f;border:0;border-radius:999px;padding:10px 18px;font-weight:800;transition:transform .2s}
+.langbtn:hover{transform:translateY(-2px) scale(1.03)}
+section{margin-top:18px;padding:20px;animation:rise .6s ease both}
+h2{margin:0 0 4px;font-size:21px;display:flex;align-items:center;gap:9px}
+.hint{color:var(--mut);line-height:1.75;margin:4px 0 14px;font-size:14px}
+.ico{width:26px;height:26px;flex:none;color:var(--acc)}
+.ico .spin{transform-origin:center;animation:spin 7s linear infinite}
+.ico .pulse{animation:pulse 1.8s ease-in-out infinite}
+.ico .flow{stroke-dasharray:6 5;animation:dash 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes dash{to{stroke-dashoffset:-22}}
+.grid8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.grid8{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;transition:transform .25s,border-color .25s}
+.stat:hover{transform:translateY(-3px);border-color:var(--acc)}
+.stat .v{font-size:26px;font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+.stat .l{color:var(--mut);font-size:13px;margin-top:3px;line-height:1.5}
+.ok{color:var(--grn)}.warn{color:var(--amb)}.bad{color:var(--red)}.mut{color:var(--mut)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:900px){.charts{grid-template-columns:minmax(0,1fr)}}
+.chartbox{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:150px}
+.chartbox h3{margin:0 0 10px;font-size:15px}
+.bar-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) 74px;gap:8px;align-items:center;font-size:12.5px;margin:7px 0}
+.bar-row>span{min-width:0;overflow-wrap:anywhere}
+#qualityBox{overflow-wrap:anywhere;min-width:0}
+.bar-track{height:12px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.bar-fill.out{background:linear-gradient(90deg,var(--grn),var(--acc))}
+.bar-fill.low{background:linear-gradient(90deg,#fb7185,#fbbf24)}
+textarea,input[type=text],input[type=number],select{background:rgba(0,0,0,.32);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 12px;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.6}
+textarea{width:100%;min-height:130px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:linear-gradient(135deg,var(--acc),#38bdf8);color:#04121f;border:0;border-radius:12px;padding:11px 18px;font-weight:800;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.violet{background:linear-gradient(135deg,var(--acc2),#f472b6);color:#160a24}
+.btn.small{padding:7px 12px;font-size:13px;border-radius:10px}
+label.fl{display:block;font-size:13px;color:var(--mut);margin:0 0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.srcmeta{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.7}
+.step{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;transition:border-color .25s,opacity .25s}
+.step.fresh{animation:rise .4s ease both}
+.step.off{opacity:.55}
+.step.err{border-color:var(--red)}
+.step-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.step-head .num{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#06101f;font-weight:900;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;flex:none}
+.step-head .tname{font-weight:900;font-size:16px}
+.step-stats{margin-inline-start:auto;font-size:12.5px;color:var(--mut);font-family:ui-monospace,monospace}
+.iconbtn{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--txt);border-radius:9px;width:40px;height:40px;min-width:40px;min-height:40px;display:grid;place-items:center;transition:transform .15s,background .15s}
+.iconbtn:hover{transform:translateY(-1px);background:rgba(255,255,255,.16)}
+.iconbtn svg{width:16px;height:16px}
+.step-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.step-fields select,.step-fields input{width:100%}
+.step-msg{margin-top:10px;font-size:13px;line-height:1.7}
+.chklist{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chk{display:inline-flex;gap:6px;align-items:center;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.chk input{accent-color:var(--acc)}
+.addgrid{display:flex;flex-wrap:wrap;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:start;white-space:nowrap}
+th{color:var(--acc);font-weight:800}
+td.null{color:var(--red);font-style:italic}
+.tblwrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.2)}
+.log{max-height:190px;overflow:auto;font-family:ui-monospace,monospace;font-size:12.5px;line-height:1.9;color:var(--mut)}
+.log b{color:var(--acc)}
+pre.code{background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:14px;padding:14px;overflow:auto;max-height:380px;font-size:12.5px;line-height:1.65;direction:ltr;text-align:left}
+footer{margin-top:18px;padding:20px;text-align:center;color:var(--mut);line-height:2}
+footer a{font-weight:700}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch .tr{position:absolute;inset:0;background:rgba(255,255,255,.15);border-radius:99px;transition:background .25s}
+.switch .tr::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .25s}
+.switch input:checked + .tr{background:linear-gradient(90deg,var(--acc),var(--grn))}
+.switch input:checked + .tr::after{transform:translateX(-20px)}
+[dir=ltr] .switch input:checked + .tr::after{transform:translateX(20px)}
+/* Sabouna */
+#sabBall{position:fixed;bottom:20px;inset-inline-end:20px;width:64px;height:64px;border-radius:50%;border:0;z-index:60;background:radial-gradient(circle at 35% 30%,#fda4af,#e11d48 55%,#881337);box-shadow:0 12px 32px rgba(225,29,72,.5);transition:transform .2s;animation:float 5s ease-in-out infinite}
+#sabBall{transition:scale .2s}
+#sabBall:hover{scale:1.08}
+#sabBall .eye{position:absolute;top:22px;width:13px;height:16px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBall .eye.l{left:15px}#sabBall .eye.r{right:15px}
+#sabBall .pupil{position:absolute;width:6px;height:6px;background:#111;border-radius:50%;left:3.5px;top:5px;transition:transform .08s linear}
+#sabPanel{position:fixed;bottom:96px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100dvh - 120px));z-index:61;display:none;flex-direction:column;overflow:hidden}
+#sabPanel.open{display:flex;animation:rise .35s ease both}
+#sabHead{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+#sabHead b{font-size:16px}
+#sabMsgs{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:0;flex:1 1 auto}
+.msg{max-width:88%;padding:10px 13px;border-radius:14px;line-height:1.75;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.bot{background:var(--card2);border:1px solid var(--line);align-self:flex-start}
+.msg.me{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#06101f;align-self:flex-end;font-weight:600}
+.msg.thinking{opacity:.75}
+.quick{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 10px}
+.quick button{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:6px 12px;font-size:12.5px;transition:transform .15s}
+.quick button:hover{transform:translateY(-1px)}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabInput{flex:1}
+@media(max-width:820px){textarea,input[type=text],input[type=number],select{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero glass">
+  <div class="toprow">
+    <div>
+      <span class="badge">🔴 <span data-i18n="credit">المبرمج مرتضى / Programmer Mortada</span></span>
+      <h1 data-i18n="title">استوديو خطوط بيانات ETL ببايثون</h1>
+      <p class="sub" data-i18n="subtitle"></p>
+    </div>
+    <button class="langbtn" id="langBtn" type="button">English</button>
+  </div>
+</header>
+
+<section class="glass" id="dashSec">
+  <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path class="flow" d="M3 12h5l2-6 4 12 2-6h5"/></svg><span data-i18n="dashTitle"></span></h2>
+  <p class="hint" data-i18n="dashHint"></p>
+  <div class="grid8" id="dashGrid"></div>
+  <div class="charts">
+    <div class="chartbox"><h3 data-i18n="chartSteps"></h3><div id="chartSteps"></div></div>
+    <div class="chartbox"><h3 data-i18n="chartNulls"></h3><div id="chartNulls"></div></div>
+  </div>
+</section>
+
+<section class="glass">
+  <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path class="pulse" d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span data-i18n="srcTitle"></span></h2>
+  <p class="hint" data-i18n="srcHint"></p>
+  <div class="row" style="margin-bottom:12px">
+    <button class="btn small" id="btnSampleOrders" type="button"></button>
+    <button class="btn small ghost" id="btnSampleCustomers" type="button"></button>
+    <button class="btn small violet" id="btnPreset" type="button"></button>
+    <button class="btn small ghost" id="btnClearSteps" type="button"></button>
+  </div>
+  <div class="two">
+    <div>
+      <label class="fl" data-i18n="mainSrc"></label>
+      <textarea id="mainInput" spellcheck="false" dir="ltr"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" id="btnLoadMain" type="button"></button>
+        <label class="btn small ghost" style="display:inline-block"><span data-i18n="upload"></span><input type="file" id="fileMain" accept=".csv,.json,.txt" hidden></label>
+      </div>
+      <div class="srcmeta" id="mainMeta"></div>
+    </div>
+    <div>
+      <label class="fl" data-i18n="secondSrc"></label>
+      <textarea id="secondInput" spellcheck="false" dir="ltr"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" id="btnLoadSecond" type="button"></button>
+        <label class="btn small ghost" style="display:inline-block"><span data-i18n="upload"></span><input type="file" id="fileSecond" accept=".csv,.json,.txt" hidden></label>
+      </div>
+      <div class="srcmeta" id="secondMeta"></div>
+    </div>
+  </div>
+</section>
+
+<section class="glass">
+  <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle class="spin" cx="12" cy="12" r="3.2"/><path class="flow" d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg><span data-i18n="pipeTitle"></span></h2>
+  <p class="hint" data-i18n="pipeHint"></p>
+  <div class="addgrid" id="addGrid"></div>
+  <div id="stepsList"></div>
+  <div class="step-msg bad" id="pipeError"></div>
+</section>
+
+<section class="glass">
+  <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/><circle class="pulse" cx="19" cy="18" r="2.4"/></svg><span data-i18n="outTitle"></span></h2>
+  <p class="hint" id="outHint"></p>
+  <div class="tblwrap"><table id="outTable"></table></div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn small" id="btnCsv" type="button"></button>
+    <button class="btn small" id="btnJson" type="button"></button>
+    <button class="btn small ghost" id="btnPipeExport" type="button"></button>
+    <label class="btn small ghost" style="display:inline-block"><span data-i18n="importPipe"></span><input type="file" id="filePipe" accept=".json" hidden></label>
+  </div>
+</section>
+
+<div class="two" style="margin-top:18px">
+  <section class="glass" style="margin-top:0">
+    <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path class="flow" d="M3 9h18M3 14h18M9 4v16M15 4v16"/></svg><span data-i18n="schemaTitle"></span></h2>
+    <p class="hint" data-i18n="schemaHint"></p>
+    <div class="tblwrap"><table id="schemaTable"></table></div>
+  </section>
+  <section class="glass" style="margin-top:0">
+    <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path class="pulse" d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span data-i18n="qualityTitle"></span></h2>
+    <p class="hint" data-i18n="qualityHint"></p>
+    <div id="qualityBox" style="line-height:2;font-size:14px"></div>
+  </section>
+</div>
+
+<section class="glass">
+  <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg><span data-i18n="codeTitle"></span></h2>
+  <p class="hint" data-i18n="codeHint"></p>
+  <div class="row" style="margin-bottom:12px">
+    <button class="btn small violet" id="btnGenCode" type="button"></button>
+    <button class="btn small ghost" id="btnCopyCode" type="button"></button>
+    <button class="btn small ghost" id="btnDlCode" type="button"></button>
+  </div>
+  <pre class="code" id="codeBox"></pre>
+</section>
+
+<section class="glass">
+  <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle class="spin" cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span data-i18n="logTitle"></span></h2>
+  <div class="log" id="logBox"></div>
+</section>
+
+<footer class="glass">
+  <div><b data-i18n="credit">المبرمج مرتضى / Programmer Mortada</b></div>
+  <div><span data-i18n="contact"></span>:
+    <a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> ·
+    <a href="tel:+17633422732" dir="ltr">+17633422732</a> ·
+    <a href="tel:+447576061496" dir="ltr">+447576061496</a>
+  </div>
+</footer>
+</div>
+
+<button id="sabBall" type="button" aria-label="Sabouna AI">
+  <span class="eye l"><span class="pupil"></span></span>
+  <span class="eye r"><span class="pupil"></span></span>
+</button>
+<div id="sabPanel" class="glass" role="dialog" aria-label="Sabouna AI">
+  <div id="sabHead"><b>🔴 <span data-i18n="sabName">صابونة AI</span></b>
+    <button class="iconbtn" id="sabClose" type="button" aria-label="close">✕</button></div>
+  <div id="sabMsgs"></div>
+  <div class="quick" id="sabQuick"></div>
+  <form id="sabForm">
+    <input type="text" id="sabInput" autocomplete="off">
+    <button class="btn small" type="submit" data-i18n="send">إرسال</button>
+  </form>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const T={
+ar:{credit:"المبرمج مرتضى / Programmer Mortada",title:"استوديو خطوط بيانات ETL ببايثون",
+subtitle:"ابنِ خطوط بيانات ETL حقيقية في متصفحك: تصفية، اشتقاق، تحويل أنواع، تعبئة مفقود، إزالة تكرار، فرز، تجميع وربط جداول — كل خطوة تُحسب فعلياً على بياناتك، ثم صدّر CSV/JSON أو ولّد كود بايثون حقيقياً يعمل. بياناتك لا تغادر جهازك.",
+dashTitle:"لوحة التحكم الحية",dashHint:"مؤشرات محسوبة فعلياً من بياناتك وخطواتك الآن — تتحدث مع كل تغيير.",
+chartSteps:"صفوف كل خطوة (داخل ← خارج)",chartNulls:"القيم الفارغة في أعمدة المخرجات",
+srcTitle:"مصادر البيانات",srcHint:"الصق أو ارفع CSV أو JSON (مصفوفة كائنات). المصدر الثاني يُستخدم في خطوة الربط Join. البيانات التجريبية موسومة بوضوح كعيّنات.",
+mainSrc:"المصدر الرئيسي (CSV / JSON)",secondSrc:"المصدر الثاني للربط Join (CSV / JSON)",
+upload:"رفع ملف",load:"تحميل البيانات",sampleOrders:"عيّنة طلبات (بيانات تجريبية)",sampleCustomers:"عيّنة عملاء للربط (تجريبية)",
+preset:"مثال جاهز: اشتقاق + تصفية + ربط + تجميع",clearSteps:"مسح الخطوات",
+pipeTitle:"خطوات خط البيانات",pipeHint:"أضف خطوات، رتّبها بالأسهم، فعّل/عطّل، وكل تغيير يُعيد الحساب فوراً. خطوة تشير لعمود مفقود تُظهر خطأ حقيقياً ويتوقف الخط عندها — المخرجات تبقى آخر نتيجة سليمة.",
+outTitle:"معاينة المخرجات",schemaTitle:"مخطط المخرجات",schemaHint:"النوع المستنتج والقيم الفارغة والفريدة وإحصائيات الأعمدة الرقمية — محسوبة من المخرجات الحالية.",
+qualityTitle:"جودة البيانات",qualityHint:"فحوص محسوبة على المخرجات الحالية.",
+codeTitle:"كود بايثون مولّد",codeHint:"يولّد سكربت بايثون حقيقياً (مكتبة قياسية فقط) ينفّذ خطواتك الحالية بنفس الدلالات: python3 pipeline.py input.csv output.csv [join.csv]",
+genCode:"توليد الكود",copyCode:"نسخ الكود",dlCode:"تنزيل .py",logTitle:"سجل الأحداث",
+contact:"تواصل",sabName:"صابونة AI",send:"إرسال",askSab:"اسأل صابونة عن المشروع أو بياناتك…",
+expCsv:"تصدير CSV",expJson:"تصدير JSON",expPipe:"تصدير إعداد الخط JSON",importPipe:"استيراد إعداد خط",
+mIn:"صفوف الإدخال",mOut:"صفوف المخرجات",mCols:"أعمدة المخرجات",mSteps:"خطوات مفعّلة",mComplete:"اكتمال المخرجات %",
+mDup:"تكرارات أزيلت",mMs:"زمن التنفيذ (ms)",mJoin:"نسبة تطابق الربط %",mGroups:"عدد المجموعات",mSecond:"اكتمال المصدر الثاني %",mWarn:"خطوات فيها تحذيرات",
+rows:"صف",cols:"عمود",sampleTag:"عيّنة تجريبية",loaded:"حُمّلت",noData:"لا بيانات بعد",types:{number:"رقم",date:"تاريخ",bool:"منطقي",text:"نص",empty:"فارغ"},
+col:"العمود",type:"النوع",nulls:"فارغ",unique:"فريد",min:"أدنى",max:"أعلى",mean:"متوسط",
+showing:(a,b)=>`عرض أول ${a} من ${b} صف في المخرجات.`,emptyOut:"المخرجات فارغة — حمّل بيانات أو عدّل الخطوات.",
+qComplete:"الاكتمال (خلايا غير فارغة)",qDupRows:"صفوف مكررة في المخرجات",qConst:"أعمدة ثابتة القيمة",qMixed:"أعمدة مختلطة الأنواع",none:"لا شيء",
+stepNames:{filter:"تصفية Filter",derive:"اشتقاق عمود Derive",cast:"تحويل نوع Cast",fill:"تعبئة مفقود Fill",dedupe:"إزالة تكرار Dedupe",sort:"فرز Sort",limit:"تحديد Limit",groupby:"تجميع Group-By",join:"ربط Join",select:"اختيار أعمدة Select"},
+addStep:"إضافة خطوة:",warnWord:"تحذيرات",errWord:"خطأ",disabled:"معطّلة",
+fColumn:"العمود",fOp:"العملية",fValue:"القيمة",fName:"اسم العمود الجديد",fLeft:"العمود الأيسر",fRightMode:"الطرف الأيمن",
+fRightCol:"عمود",fConst:"ثابت",fRight:"العمود الأيمن / الثابت",fTo:"حوّل إلى",fMode:"طريقة التعبئة",fKey:"عمود المفتاح (فارغ = كل الأعمدة)",
+fDir:"الاتجاه",fN:"عدد الصفوف N",fGroup:"عمود التجميع",fAgg:"عمود التجميع الحسابي",fFn:"الدالة",fHow:"نوع الربط",fLeftKey:"مفتاح اليسار",fRightKey:"مفتاح اليمين (المصدر الثاني)",fSelect:"الأعمدة المحفوظة",
+asc:"تصاعدي",desc:"تنازلي",inner:"داخلي Inner",leftJoin:"أيسر Left",
+fillConst:"قيمة ثابتة",fillMean:"المتوسط",fillMedian:"الوسيط",
+ops:{"=":"يساوي =","!=":"لا يساوي ≠",">":"أكبر > ",">=":"أكبر أو يساوي ≥","<":"أصغر <","<=":"أصغر أو يساوي ≤",contains:"يحتوي", "is-empty":"فارغ","not-empty":"غير فارغ"},
+deriveOps:{"+":"جمع +","-":"طرح −","*":"ضرب ×","/":"قسمة ÷","%":"باقي %",concat:"دمج نصي"},
+castTo:{number:"رقم",text:"نص",date:"تاريخ",bool:"منطقي"},
+aggFn:{sum:"مجموع Sum",avg:"متوسط Avg",count:"عدد Count",min:"أدنى Min",max:"أعلى Max"},
+quickQ:["ما هذا المشروع؟","اشرح لوحة التحكم","كيف أستخدم الربط Join؟","كم صفاً في مخرجاتي؟","ما اكتمال بياناتي؟"],
+logLoaded:(n,r,c)=>`حُمّل ${n}: ${r} صف × ${c} عمود`,logStep:a=>`خطوة: ${a}`,logExport:a=>`تصدير: ${a}`,logLang:"بُدّلت اللغة إلى العربية",logPreset:"طُبّق المثال الجاهز (عيّنات تجريبية)",logCode:"وُلّد كود بايثون من الخطوات الحالية",logImport:"استُورد إعداد خط",logErr:e=>`خطأ خط: ${e}`,
+mainName:"المصدر الرئيسي",secondName:"المصدر الثاني",
+ariaClose:"إغلاق",ariaUp:"نقل لأعلى",ariaDown:"نقل لأسفل",ariaDelete:"حذف الخطوة",
+importErr:"رُفض استيراد إعداد الخط (خطواتك الحالية محفوظة): ",
+infoLabels:{castFailures:"إخفاقات التحويل",filled:"قيم مُلئت",duplicatesRemoved:"تكرارات أزيلت",groups:"مجموعات",joinMatched:"صفوف متطابقة",joinLeft:"صفوف اليسار",joinMatchPct:"نسبة التطابق %",duplicateRightKeys:"مفاتيح يمين مكررة",overwrittenColumn:"عمود كُتب فوقه",droppedNonNumeric:"قيم غير رقمية أُسقطت"},
+parseErr:"تعذّر تحليل البيانات: ",pipeStopped:"توقف الخط عند هذه الخطوة — المخرجات المعروضة هي آخر نتيجة سليمة قبلها.",
+copied:"نُسخ!",thinking:"صابونة تفكّر…",unavail:"خدمة صابونة العامة غير متاحة حالياً — اسألني عن المشروع أو بياناتك وسأجيب محلياً فوراً.",
+sabHello:"أهلاً! أنا صابونة AI 🔴 اسألني عن المشروع، لوحة التحكم، أي خطوة، أو بياناتك الحالية — أجيب من أرقامك الفعلية."},
+en:{credit:"المبرمج مرتضى / Programmer Mortada",title:"Python ETL Pipeline Studio",
+subtitle:"Build real ETL pipelines in your browser: filter, derive, cast, fill missing, dedupe, sort, group-by and join — every step really computes on your data, then export CSV/JSON or generate runnable Python code. Your data never leaves your device.",
+dashTitle:"Live dashboard",dashHint:"Metrics really computed from your data and steps right now — updated on every change.",
+chartSteps:"Rows per step (in → out)",chartNulls:"Nulls per output column",
+srcTitle:"Data sources",srcHint:"Paste or upload CSV or JSON (array of objects). The second source feeds Join steps. Sample data is clearly labelled as sample.",
+mainSrc:"Main source (CSV / JSON)",secondSrc:"Second source for Join (CSV / JSON)",
+upload:"Upload file",load:"Load data",sampleOrders:"Sample orders (sample data)",sampleCustomers:"Sample customers for join (sample)",
+preset:"Preset example: derive + filter + join + group-by",clearSteps:"Clear steps",
+pipeTitle:"Pipeline steps",pipeHint:"Add steps, reorder with arrows, enable/disable — every change recomputes live. A step referencing a missing column shows a real error and the pipeline stops there; output stays the last good result.",
+outTitle:"Output preview",schemaTitle:"Output schema",schemaHint:"Inferred type, nulls, uniques and numeric stats — computed from the current output.",
+qualityTitle:"Data quality",qualityHint:"Checks computed on the current output.",
+codeTitle:"Generated Python code",codeHint:"Generates a real stdlib-only Python script implementing your current steps with the same semantics: python3 pipeline.py input.csv output.csv [join.csv]",
+genCode:"Generate code",copyCode:"Copy code",dlCode:"Download .py",logTitle:"Event log",
+contact:"Contact",sabName:"Sabouna AI",send:"Send",askSab:"Ask Sabouna about the project or your data…",
+expCsv:"Export CSV",expJson:"Export JSON",expPipe:"Export pipeline JSON",importPipe:"Import pipeline",
+mIn:"Input rows",mOut:"Output rows",mCols:"Output columns",mSteps:"Active steps",mComplete:"Output completeness %",
+mDup:"Duplicates removed",mMs:"Execution ms",mJoin:"Join match %",mGroups:"Groups",mSecond:"Second source completeness %",mWarn:"Steps with warnings",
+rows:"rows",cols:"cols",sampleTag:"sample data",loaded:"loaded",noData:"No data yet",types:{number:"number",date:"date",bool:"bool",text:"text",empty:"empty"},
+col:"Column",type:"Type",nulls:"Nulls",unique:"Unique",min:"Min",max:"Max",mean:"Mean",
+showing:(a,b)=>`Showing first ${a} of ${b} output rows.`,emptyOut:"Output is empty — load data or adjust the steps.",
+qComplete:"Completeness (non-null cells)",qDupRows:"Duplicate rows in output",qConst:"Constant columns",qMixed:"Type-mixed columns",none:"none",
+stepNames:{filter:"Filter",derive:"Derive column",cast:"Cast type",fill:"Fill missing",dedupe:"Dedupe",sort:"Sort",limit:"Limit",groupby:"Group-By aggregate",join:"Join",select:"Select columns"},
+addStep:"Add step:",warnWord:"warnings",errWord:"error",disabled:"disabled",
+fColumn:"Column",fOp:"Operator",fValue:"Value",fName:"New column name",fLeft:"Left column",fRightMode:"Right side",
+fRightCol:"Column",fConst:"Constant",fRight:"Right column / constant",fTo:"Cast to",fMode:"Fill method",fKey:"Key column (empty = all columns)",
+fDir:"Direction",fN:"Rows N",fGroup:"Group column",fAgg:"Aggregate column",fFn:"Function",fHow:"Join type",fLeftKey:"Left key",fRightKey:"Right key (second source)",fSelect:"Columns to keep",
+asc:"Ascending",desc:"Descending",inner:"Inner",leftJoin:"Left",
+fillConst:"Constant value",fillMean:"Mean",fillMedian:"Median",
+ops:{"=":"equals =","!=":"not equals ≠",">":"greater > ",">=":"greater or equal ≥","<":"less <","<=":"less or equal ≤",contains:"contains","is-empty":"is empty","not-empty":"not empty"},
+deriveOps:{"+":"add +","-":"subtract −","*":"multiply ×","/":"divide ÷","%":"modulo %",concat:"concat text"},
+castTo:{number:"number",text:"text",date:"date",bool:"bool"},
+aggFn:{sum:"Sum",avg:"Average",count:"Count",min:"Min",max:"Max"},
+quickQ:["What is this project?","Explain the dashboard","How do I use Join?","How many output rows?","What is my data completeness?"],
+logLoaded:(n,r,c)=>`Loaded ${n}: ${r} rows x ${c} cols`,logStep:a=>`Step: ${a}`,logExport:a=>`Export: ${a}`,logLang:"Language switched to English",logPreset:"Preset example applied (sample data)",logCode:"Generated Python code from current steps",logImport:"Imported pipeline config",logErr:e=>`Pipeline error: ${e}`,
+mainName:"main source",secondName:"second source",
+ariaClose:"Close",ariaUp:"Move up",ariaDown:"Move down",ariaDelete:"Delete step",
+importErr:"Pipeline import rejected (your current steps are kept): ",
+infoLabels:{castFailures:"cast failures",filled:"filled",duplicatesRemoved:"duplicates removed",groups:"groups",joinMatched:"join matched",joinLeft:"left rows",joinMatchPct:"join match %",duplicateRightKeys:"duplicate right keys",overwrittenColumn:"overwritten column",droppedNonNumeric:"dropped non-numeric"},
+parseErr:"Could not parse data: ",pipeStopped:"Pipeline stopped at this step — the output shown is the last good result before it.",
+copied:"Copied!",thinking:"Sabouna is thinking…",unavail:"Sabouna's general service is unavailable right now — ask me about the project or your data and I will answer locally at once.",
+sabHello:"Hi! I am Sabouna AI 🔴 Ask me about the project, the dashboard, any step, or your current data — I answer from your real numbers."}};
+let lang="ar"; const t=()=>T[lang];
+
+/* ---- sample data (clearly labelled samples) ---- */
+const SAMPLE_ORDERS=`order_id,customer_id,product,qty,price,status,order_date,region
+1,101,Keyboard,2,45,completed,2026-12-01,North
+2,102,Mouse,1,25,completed,2026-12-02,South
+3,101,Monitor,1,180,completed,2026-12-03,North
+4,103,Keyboard,3,45,cancelled,2026-12-03,East
+5,104,Headset,2,,completed,2026-12-04,West
+6,102,Mouse,4,25,completed,2026-12-05,South
+7,105,Laptop Stand,1,60,pending,2026-12-06,North
+8,103,Monitor,2,180,completed,2026-12-07,East
+9,106,Keyboard,1,45,completed,2026-12-08,West
+10,104,Mouse,2,25,completed,2026-12-09,West
+10,104,Mouse,2,25,completed,2026-12-09,West
+11,107,Headset,1,75,cancelled,2026-12-10,South
+12,105,Keyboard,5,45,completed,2026-12-11,North
+13,108,Monitor,1,,pending,2026-12-12,East
+14,106,Mouse,3,25,completed,2026-12-13,West`;
+const SAMPLE_CUSTOMERS=`id,name,city,tier
+101,Amina,Baghdad,gold
+102,Omar,Basra,silver
+103,Layla,Erbil,gold
+104,Yusuf,Mosul,bronze
+105,Sara,Baghdad,silver
+106,Karim,Najaf,bronze
+107,Nour,Kirkuk,silver
+108,Huda,Baghdad,gold`;
+
+/* ---- parsing & values ---- */
+const NUM_RE=/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+function convert(raw){
+  if(raw===null||raw===undefined)return null;
+  if(typeof raw!=="string")return raw;
+  const s=raw.trim(); if(s==="")return null;
+  const low=s.toLowerCase(); if(low==="true")return true; if(low==="false")return false;
+  if(/^[+-]?\d+$/.test(s))return parseInt(s,10);
+  if(NUM_RE.test(s)){const v=parseFloat(s);if(isFinite(v))return v;}
+  return raw;
+}
+const isNum=v=>typeof v==="number"&&isFinite(v);
+function toNum(v){
+  if(isNum(v))return v; if(typeof v==="boolean")return v?1:0;
+  if(typeof v==="string"){const s=v.trim().replace(/,/g,"");
+    if(NUM_RE.test(s)){const n=Number(s);return isFinite(n)?n:null;}}
+  return null;
+}
+const fmt=v=>v===null||v===undefined?"":typeof v==="boolean"?(v?"true":"false")
+  :(typeof v==="object"?JSON.stringify(v):String(v));
+function typedKey(v){
+  if(v===null||v===undefined)return '["null",null]';
+  if(typeof v==="boolean")return JSON.stringify(["bool",v]);
+  if(typeof v==="number")return JSON.stringify(["num",v]);
+  if(typeof v==="string")return JSON.stringify(["str",v]);
+  return JSON.stringify(["obj",v]);
+}
+function uniqueCols(cols){
+  const reserved=new Set(cols),used=new Set(),out=[];
+  cols.forEach(c=>{
+    if(!used.has(c)){used.add(c);out.push(c);return;}
+    let i=2;while(used.has(c+"_"+i)||reserved.has(c+"_"+i))i++;
+    const n=c+"_"+i;used.add(n);out.push(n);});
+  return out;
+}
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,"");
+  const rows=[];let row=[],cell="",q=false,started=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; } else cell+=c; }
+    else if(c==='"'&&cell===""){q=true;started=true;}
+    else if(c===","){row.push(cell);cell="";started=true;}
+    else if(c==="\n"||c==="\r"){ if(c==="\r"&&text[i+1]==="\n")i++; row.push(cell);cell=""; rows.push(row);row=[];started=false; }
+    else cell+=c;
+  }
+  if(q)throw new Error("unterminated quoted field in CSV");
+  if(cell!==""||row.length||started){row.push(cell);rows.push(row);}
+  // skip only truly blank lines; a structured all-empty row (,,) is kept
+  const clean=rows.filter(r=>r.length>1||(r.length===1&&r[0].trim()!==""));
+  if(!clean.length)return{cols:[],rows:[]};
+  const width=Math.max(...clean.map(r=>r.length));
+  const header=clean[0];
+  const cols=uniqueCols(Array.from({length:width},(_,i)=>{
+    const h=(header[i]||"").trim();
+    return h||(i>=header.length?"extra_"+(i+1):"col_"+(i+1));}));
+  return{cols,rows:clean.slice(1).map(r=>cols.map((_,i)=>convert(r[i]??"")))};
+}
+function tableFromJSON(data){
+  if(!Array.isArray(data))data=[data];
+  if(data.some(o=>!o||typeof o!=="object"||Array.isArray(o)))
+    throw new Error("JSON input must be an array of objects (or a single object)");
+  const cols=[];
+  data.forEach(o=>Object.keys(o).forEach(k=>{if(!cols.includes(k))cols.push(k);}));
+  const ucols=uniqueCols(cols);
+  return{cols:ucols,rows:data.map(o=>ucols.map(c=>convert(o[c]===undefined?null:o[c])))};
+}
+function parseData(text){
+  const s=text.trim(); if(!s)return{cols:[],rows:[]};
+  if(s[0]==="["||s[0]==="{"){
+    let data;
+    try{data=JSON.parse(s);}
+    catch(e){
+      const first=s.split(/\r?\n/)[0];
+      if(first.includes(","))return parseCSV(text); // e.g. CSV header "[tag],b"
+      throw e;
+    }
+    return tableFromJSON(data);
+  }
+  return parseCSV(text);
+}
+function parseDateStr(s){
+  if(typeof s!=="string")return null; s=s.trim();
+  let m=s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+  let y,mo,d,hh,mm,ss;
+  if(m){y=+m[1];mo=+m[2];d=+m[3];hh=m[4];mm=m[5];ss=m[6];}
+  else{
+    m=s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+    if(!m)return null;
+    d=+m[1];mo=+m[2];y=+m[3];hh=m[4];mm=m[5];ss=m[6];
+  }
+  if(hh!==undefined&&!(+hh<24&&+mm<60&&(ss===undefined||+ss<60)))return null;
+  const dt=new Date(Date.UTC(y,mo-1,d));
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null;
+  return `${String(y).padStart(4,"0")}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+}
+function valueType(v){
+  if(v===null||v===undefined||v==="")return null;
+  if(typeof v==="boolean")return "bool";
+  if(isNum(v))return "number";
+  if(typeof v==="string"&&parseDateStr(v))return "date";
+  return "text";
+}
+function inferType(vals){
+  const set=new Set(vals.map(valueType).filter(Boolean));
+  if(!set.size)return "empty";
+  if(set.size===1)return [...set][0];
+  return "text";
+}
+const cloneTable=tb=>({cols:[...tb.cols],rows:tb.rows.map(r=>[...r])});
+function colIdx(tb,name,type){
+  const i=tb.cols.indexOf(name);
+  if(i<0)throw new Error(`${type}: column '${name}' not found (available: ${tb.cols.join(", ")||"none"})`);
+  return i;
+}
+const ENUMS={
+  "filter.op":["=","!=",">",">=","<","<=","contains","is-empty","not-empty"],
+  "derive.op":["+","-","*","/","%","concat"],
+  "derive.rightMode":["column","const"],
+  "cast.to":["number","text","date","bool"],
+  "fill.mode":["constant","mean","median"],
+  "sort.dir":["asc","desc"],
+  "groupby.fn":["sum","avg","count","min","max"],
+  "join.how":["left","inner"]};
+function checkEnum(type,param,value){
+  const allowed=ENUMS[type+"."+param];
+  if(allowed&&!allowed.includes(value))
+    throw new Error(`${type}: invalid ${param} '${value}' (allowed: ${allowed.join(", ")})`);
+  return value;
+}
+const paramStr=(p,k)=>p[k]===null||p[k]===undefined?"":String(p[k]);
+
+/* ---- step engine (same semantics as etl_studio.py) ---- */
+const STEP_FNS={
+filter(tb,p){
+  const i=colIdx(tb,p.column,"filter"),op=checkEnum("filter","op",p.op||"="),
+        raw=paramStr(p,"value"),val=raw!==""?convert(raw):"";
+  const rows=tb.rows.filter(r=>{const v=r[i];
+    if(op==="is-empty")return v===null||v==="";
+    if(op==="not-empty")return !(v===null||v==="");
+    if(op==="contains")return v!==null&&fmt(v).toLowerCase().includes(raw.toLowerCase());
+    if(v===null)return false;
+    const a=toNum(v),b=toNum(val);let x,y;
+    if(a!==null&&b!==null){x=a;y=b;}else{x=fmt(v).toLowerCase();y=fmt(val).toLowerCase();}
+    return {"=":x===y,"!=":x!==y,">":x>y,">=":x>=y,"<":x<y,"<=":x<=y}[op];});
+  return{table:{cols:tb.cols,rows},warnings:0,info:{}};
+},
+derive(tb,p){
+  const li=colIdx(tb,p.left,"derive"),name=paramStr(p,"name").trim()||"derived",
+        op=checkEnum("derive","op",p.op||"+");
+  checkEnum("derive","rightMode",p.rightMode||"const");
+  const ri=p.rightMode==="column"?colIdx(tb,p.right,"derive"):null;
+  const cst=convert(paramStr(p,"const"));
+  const out=cloneTable(tb);let ni=out.cols.indexOf(name);const info={};
+  if(ni<0){out.cols.push(name);ni=out.cols.length-1;out.rows.forEach(r=>r.push(null));}
+  else info.overwrittenColumn=name;
+  let warn=0;
+  out.rows.forEach(r=>{const a=r[li],b=ri!==null?r[ri]:cst;
+    if(op==="concat"){r[ni]=(a===null?"":fmt(a))+(b===null?"":fmt(b));return;}
+    const x=toNum(a),y=toNum(b);
+    if(x===null||y===null){r[ni]=null;warn++;return;}
+    if((op==="/"||op==="%")&&y===0){r[ni]=null;warn++;return;}
+    let res;
+    if(op==="+")res=x+y;else if(op==="-")res=x-y;else if(op==="*")res=x*y;
+    else if(op==="/")res=x/y;else res=x%y;
+    if(!isFinite(res)){r[ni]=null;warn++;}else r[ni]=res;});
+  return{table:out,warnings:warn,info};
+},
+cast(tb,p){
+  const i=colIdx(tb,p.column,"cast"),target=checkEnum("cast","to",p.to||"number"),
+        out=cloneTable(tb);let fail=0;
+  out.rows.forEach(r=>{const v=r[i];if(v===null)return;
+    if(target==="number"){const n=toNum(v);if(n===null){r[i]=null;fail++;}else r[i]=n;}
+    else if(target==="text")r[i]=fmt(v);
+    else if(target==="date"){const d=parseDateStr(fmt(v));if(!d){r[i]=null;fail++;}else r[i]=d;}
+    else if(target==="bool"){const s=fmt(v).toLowerCase();
+      if(["true","1","yes","y"].includes(s))r[i]=true;
+      else if(["false","0","no","n"].includes(s))r[i]=false;
+      else{r[i]=null;fail++;}}});
+  return{table:out,warnings:fail,info:{castFailures:fail}};
+},
+fill(tb,p){
+  const i=colIdx(tb,p.column,"fill"),mode=checkEnum("fill","mode",p.mode||"constant"),
+        out=cloneTable(tb);let fv;
+  if(mode==="mean"||mode==="median"){
+    const nums=out.rows.map(r=>toNum(r[i])).filter(n=>n!==null);
+    if(!nums.length)throw new Error("fill: no numeric values to compute "+mode);
+    nums.sort((a,b)=>a-b);
+    fv=mode==="mean"?nums.reduce((a,b)=>a+b,0)/nums.length
+      :(nums.length%2?nums[(nums.length-1)/2]:(nums[nums.length/2-1]+nums[nums.length/2])/2);
+    if(!isFinite(fv))throw new Error("fill: computed "+mode+" is not finite");
+  }else{
+    const raw=paramStr(p,"value");
+    if(raw.trim()==="")throw new Error("fill: constant value must not be empty");
+    fv=convert(raw);
+  }
+  let filled=0;out.rows.forEach(r=>{if(r[i]===null||r[i]===""){r[i]=fv;filled++;}});
+  return{table:out,warnings:0,info:{filled}};
+},
+dedupe(tb,p){
+  if(p.key!==undefined&&p.key!==null&&typeof p.key!=="string")
+    throw new Error("dedupe: key must be a column name");
+  const ki=p.key?colIdx(tb,p.key,"dedupe"):null,seen=new Set(),rows=[];
+  tb.rows.forEach(r=>{const k=ki!==null?typedKey(r[ki]):JSON.stringify(r.map(typedKey));
+    if(!seen.has(k)){seen.add(k);rows.push(r);}});
+  return{table:{cols:tb.cols,rows},warnings:0,info:{duplicatesRemoved:tb.rows.length-rows.length}};
+},
+sort(tb,p){
+  const i=colIdx(tb,p.column,"sort"),desc=checkEnum("sort","dir",p.dir||"asc")==="desc";
+  const nn=tb.rows.filter(r=>r[i]!==null&&r[i]!==""),
+        nl=tb.rows.filter(r=>r[i]===null||r[i]==="");
+  nn.sort((ra,rb)=>{const a=toNum(ra[i]),b=toNum(rb[i]);let c;
+    if(a!==null&&b!==null)c=a-b;else if(a!==null)c=-1;else if(b!==null)c=1;
+    else c=fmt(ra[i]).toLowerCase()<fmt(rb[i]).toLowerCase()?-1
+          :fmt(ra[i]).toLowerCase()>fmt(rb[i]).toLowerCase()?1:0;
+    return desc?-c:c;});
+  return{table:{cols:tb.cols,rows:[...nn,...nl]},warnings:0,info:{}};
+},
+limit(tb,p){
+  const raw=p.n;
+  if(raw===null||raw===undefined||typeof raw==="boolean"||
+     (typeof raw==="string"&&raw.trim()===""))
+    throw new Error("limit: N must be a number");
+  const n0=toNum(raw);
+  if(n0===null)throw new Error("limit: N must be a number");
+  const n=Math.max(0,Math.floor(n0));
+  return{table:{cols:tb.cols,rows:tb.rows.slice(0,n)},warnings:0,info:{}};
+},
+groupby(tb,p){
+  const gi=colIdx(tb,p.group,"groupby"),fn=checkEnum("groupby","fn",p.fn||"sum");
+  const ai=fn!=="count"?colIdx(tb,p.agg,"groupby"):null;
+  const groups=new Map();let dropped=0;
+  tb.rows.forEach(r=>{const k=typedKey(r[gi]);
+    if(!groups.has(k))groups.set(k,{key:r[gi],vals:[],count:0});
+    const g=groups.get(k);g.count++;
+    if(ai!==null){const n=toNum(r[ai]);
+      if(n!==null)g.vals.push(n);
+      else if(r[ai]!==null&&r[ai]!=="")dropped++;}});
+  const aggName=fn==="count"?"row_count":`${fn}_${p.agg}`;
+  const cols=uniqueCols([p.group,aggName,...(fn==="count"?[]:["row_count"])]);
+  let warn=dropped;
+  const rows=[...groups.values()].map(g=>{
+    if(fn==="count")return[g.key,g.count];
+    const v=g.vals;let agg=null;
+    if(v.length){
+      if(fn==="sum")agg=v.reduce((a,b)=>a+b,0);
+      else if(fn==="avg")agg=v.reduce((a,b)=>a+b,0)/v.length;
+      else if(fn==="min")agg=v.reduce((a,b)=>b<a?b:a,v[0]);
+      else if(fn==="max")agg=v.reduce((a,b)=>b>a?b:a,v[0]);
+      if(!isFinite(agg)){agg=null;warn++;}
+    }
+    return[g.key,agg,g.count];});
+  const info={groups:rows.length};
+  if(dropped)info.droppedNonNumeric=dropped;
+  return{table:{cols,rows},warnings:warn,info};
+},
+join(tb,p,second){
+  const how=checkEnum("join","how",p.how||"left");
+  if(!second||!second.cols.length)throw new Error("join: second source is empty — load it first");
+  const li=colIdx(tb,p.leftKey,"join"),ri=colIdx(second,p.rightKey,"join");
+  const index=new Map();let dup=0;
+  second.rows.forEach(r=>{if(r[ri]===null)return;
+    const k=typedKey(r[ri]);if(index.has(k))dup++;else index.set(k,r);});
+  const rightCols=[];
+  second.cols.forEach(c=>{let n=c;while(tb.cols.includes(n)||rightCols.includes(n))n="r_"+n;rightCols.push(n);});
+  const rows=[];let matched=0;
+  tb.rows.forEach(r=>{const m=r[li]!==null?index.get(typedKey(r[li])):undefined;
+    if(m){matched++;rows.push([...r,...m]);}
+    else if(how==="left")rows.push([...r,...second.cols.map(()=>null)]);});
+  return{table:{cols:[...tb.cols,...rightCols],rows},warnings:dup,
+    info:{joinMatched:matched,joinLeft:tb.rows.length,joinMatchPct:tb.rows.length?100*matched/tb.rows.length:0,duplicateRightKeys:dup}};
+},
+select(tb,p){
+  const cols=p.columns;
+  if(!Array.isArray(cols)||cols.some(c=>typeof c!=="string"))
+    throw new Error("select: columns must be a list of column names");
+  if(!cols.length)throw new Error("select: choose at least one column");
+  const idx=cols.map(c=>colIdx(tb,c,"select"));
+  return{table:{cols:uniqueCols([...cols]),rows:tb.rows.map(r=>idx.map(i=>r[i]))},warnings:0,info:{}};
+}};
+const STEP_TYPES=Object.keys(STEP_FNS);
+
+/* pipeline config validation (mirrors validate_pipeline in etl_studio.py) */
+function validatePipeline(cfg){
+  const problems=[];
+  const steps=Array.isArray(cfg)?cfg:(cfg&&typeof cfg==="object"?cfg.steps:null);
+  if(!Array.isArray(steps))return["pipeline must be an object with a 'steps' list (or a bare list)"];
+  const required={filter:["column"],derive:["left","name"],cast:["column"],
+    fill:["column"],dedupe:[],sort:["column"],limit:["n"],groupby:["group"],
+    join:["leftKey","rightKey"],select:["columns"]};
+  const strParams={filter:["column"],derive:["left","name","right"],cast:["column"],
+    fill:["column"],dedupe:["key"],sort:["column"],limit:[],
+    groupby:["group","agg"],join:["leftKey","rightKey"],select:[]};
+  steps.forEach((s,idx)=>{
+    const i=idx+1;
+    if(!s||typeof s!=="object"||Array.isArray(s)||!STEP_TYPES.includes(s.type)){
+      problems.push(`step ${i}: unknown or missing type`);return;}
+    const params=s.params===undefined?{}:s.params;
+    if(!params||typeof params!=="object"||Array.isArray(params)){
+      problems.push(`step ${i} (${s.type}): params must be an object`);return;}
+    if("enabled" in s&&typeof s.enabled!=="boolean")
+      problems.push(`step ${i} (${s.type}): enabled must be true/false`);
+    required[s.type].forEach(req=>{
+      const v=params[req];
+      if(v===undefined||v===""||v===null||(Array.isArray(v)&&!v.length))
+        problems.push(`step ${i} (${s.type}): missing param '${req}'`);});
+    strParams[s.type].forEach(k=>{
+      if(k in params&&params[k]!==null&&params[k]!==undefined&&typeof params[k]!=="string")
+        problems.push(`step ${i} (${s.type}): param '${k}' must be a string`);});
+    Object.entries(ENUMS).forEach(([key,allowed])=>{
+      const [et,param]=key.split(".");
+      if(et===s.type&&param in params&&!allowed.includes(params[param]))
+        problems.push(`step ${i} (${s.type}): invalid ${param} '${params[param]}' (allowed: ${allowed.join(", ")})`);});
+    if(s.type==="groupby"&&(params.fn||"sum")!=="count"&&!params.agg)
+      problems.push(`step ${i} (groupby): missing param 'agg'`);
+    if(s.type==="derive"&&params.rightMode==="column"&&!params.right)
+      problems.push(`step ${i} (derive): missing param 'right'`);
+    if(s.type==="select"&&"columns" in params&&
+       (!Array.isArray(params.columns)||params.columns.some(c=>typeof c!=="string")))
+      problems.push(`step ${i} (select): columns must be a list of strings`);
+    if(s.type==="limit"&&"n" in params){
+      const raw=params.n;
+      if(raw===null||typeof raw==="boolean"||
+         (typeof raw==="string"&&raw.trim()==="")||toNum(raw)===null)
+        problems.push(`step ${i} (limit): n must be a finite number`);}
+    if(s.type==="fill"&&(params.mode||"constant")==="constant"&&
+       paramStr(params,"value").trim()==="")
+      problems.push(`step ${i} (fill): constant value must not be empty`);
+  });
+  return problems;
+}
+
+/* ---- state ---- */
+let uid=1;
+const state={main:{cols:[],rows:[]},second:{cols:[],rows:[]},steps:[],result:null,log:[],lastLoggedError:null,freshId:null};
+function localizeError(msg){
+  if(lang!=="ar"||!msg)return msg;
+  let m=msg.match(/^(\w+): column '([^']*)' not found \(available: (.*)\)$/);
+  if(m)return `${t().stepNames[m[1]]||m[1]}: العمود '${m[2]}' غير موجود (المتاح: ${m[3]==="none"?"لا شيء":m[3]})`;
+  m=msg.match(/^(\w+): invalid (\w+) '([^']*)' \(allowed: (.*)\)$/);
+  if(m)return `${t().stepNames[m[1]]||m[1]}: قيمة غير صالحة لـ ${m[2]}: '${m[3]}' (المسموح: ${m[4]})`;
+  const map=[
+    [/^unknown step type '(.*)'$/,"نوع خطوة غير معروف: '$1'"],
+    [/^fill: no numeric values to compute (.*)$/,"التعبئة: لا قيم رقمية لحساب $1"],
+    [/^fill: constant value must not be empty$/,"التعبئة: القيمة الثابتة لا يجوز أن تكون فارغة"],
+    [/^fill: computed (.*) is not finite$/,"التعبئة: القيمة المحسوبة ($1) غير منتهية"],
+    [/^limit: N must be a number$/,"التحديد: N يجب أن يكون رقماً"],
+    [/^select: choose at least one column$/,"اختيار الأعمدة: اختر عموداً واحداً على الأقل"],
+    [/^select: columns must be a list of column names$/,"اختيار الأعمدة: يجب أن تكون قائمة أسماء أعمدة"],
+    [/^dedupe: key must be a column name$/,"إزالة التكرار: المفتاح يجب أن يكون اسم عمود"],
+    [/^join: second source is empty.*$/,"الربط: المصدر الثاني فارغ — حمّله أولاً"]];
+  for(const [re,ar] of map)if(re.test(msg))return msg.replace(re,ar);
+  return msg;
+}
+function log(msg){state.log.unshift({time:new Date(),msg});renderLog();}
+function renderLog(){
+  $("#logBox").innerHTML=state.log.slice(0,60).map(e=>
+    `<div><b>${e.time.toLocaleTimeString(lang==="ar"?"ar-IQ":"en-GB")}</b> ${esc(e.msg)}</div>`).join("")||"—";
+}
+function enteringTable(){
+  // schema entering a NEW step = current pipeline output (last good result)
+  return state.result?state.result.output:state.main;
+}
+function defaultParams(type){
+  const tb=enteringTable(), c=tb.cols, c2=state.second.cols;
+  const first=c[0]||"",
+        num=c.find(x=>inferType(tb.rows.map(r=>r[tb.cols.indexOf(x)]))==="number")||first;
+  switch(type){
+    case "filter":return{column:first,op:"=",value:""};
+    case "derive":return{name:"derived",left:num,op:"+",rightMode:"column",right:c[1]||first,const:""};
+    case "cast":return{column:first,to:"number"};
+    case "fill":return{column:first,mode:"constant",value:"0"};
+    case "dedupe":return{key:""};
+    case "sort":return{column:first,dir:"asc"};
+    case "limit":return{n:100};
+    case "groupby":return{group:first,agg:num,fn:"sum"};
+    case "join":return{how:"left",leftKey:first,rightKey:c2[0]||""};
+    case "select":return{columns:[...c]};
+  }
+}
+function addStep(type,params){
+  const step={id:uid++,type,enabled:true,params:params||defaultParams(type)};
+  state.steps.push(step);state.freshId=step.id;
+  log(t().logStep("＋ "+t().stepNames[type]));
+  renderSteps();compute();
+  setTimeout(()=>{if(state.freshId===step.id)state.freshId=null;},500);
+}
+
+/* ---- run pipeline ---- */
+function compute(){
+  const t0=performance.now();
+  let cur=cloneTable(state.main);const stats=[];let error=null;
+  const schemas=[[...cur.cols]];
+  state.steps.forEach((step,idx)=>{
+    const entry={id:step.id,idx:idx+1,type:step.type,enabled:step.enabled,
+      rowsIn:cur.rows.length,rowsOut:cur.rows.length,colsIn:[...cur.cols],
+      colsOut:[...cur.cols],warnings:0,info:{},error:null,ms:0};
+    if(error){stats.push(entry);schemas.push([...cur.cols]);return;}
+    if(step.enabled){
+      const s0=performance.now();
+      try{
+        const res=STEP_FNS[step.type](cur,step.params,state.second);
+        cur=res.table;entry.warnings=res.warnings;entry.info=res.info;
+      }catch(e){entry.error=e.message;error={stepId:step.id,message:e.message};}
+      entry.ms=performance.now()-s0;
+    }
+    entry.rowsOut=cur.rows.length;entry.colsOut=[...cur.cols];
+    stats.push(entry);schemas.push([...cur.cols]);
+  });
+  const ms=performance.now()-t0;
+  state.result={output:cur,stats,error,ms,schemas};
+  if(error){
+    if(state.lastLoggedError!==error.message){
+      state.lastLoggedError=error.message;
+      log(t().logErr(localizeError(error.message)));
+    }
+  }else state.lastLoggedError=null;
+  renderDashboard();renderOutput();renderSchema();renderQuality();renderStepStats();refreshSelects();
+  $("#pipeError").textContent=error?("⚠ "+localizeError(error.message)+" — "+t().pipeStopped):"";
+}
+function completeness(tb){
+  if(!tb.rows.length||!tb.cols.length)return 0;
+  let filled=0;tb.rows.forEach(r=>r.forEach(v=>{if(v!==null&&v!=="")filled++;}));
+  return 100*filled/(tb.rows.length*tb.cols.length);
+}
+function metrics(){
+  const r=state.result,out=r.output;
+  const dup=r.stats.reduce((a,s)=>a+(s.info.duplicatesRemoved||0),0);
+  const joinS=[...r.stats].reverse().find(s=>s.enabled&&s.type==="join"&&!s.error);
+  const grpS=[...r.stats].reverse().find(s=>s.enabled&&s.type==="groupby"&&!s.error);
+  let eighth;
+  if(joinS)eighth={label:t().mJoin,value:joinS.info.joinMatchPct,fmt:v=>v.toFixed(1)+"%"};
+  else if(grpS)eighth={label:t().mGroups,value:grpS.info.groups,fmt:v=>Math.round(v)};
+  else if(state.second.rows.length)eighth={label:t().mSecond,value:completeness(state.second),fmt:v=>v.toFixed(1)+"%"};
+  else eighth={label:t().mWarn,value:r.stats.filter(s=>s.warnings>0).length,fmt:v=>Math.round(v)};
+  return[
+    {label:t().mIn,value:state.main.rows.length,fmt:v=>Math.round(v)},
+    {label:t().mOut,value:out.rows.length,fmt:v=>Math.round(v)},
+    {label:t().mCols,value:out.cols.length,fmt:v=>Math.round(v)},
+    {label:t().mSteps,value:state.steps.filter(s=>s.enabled).length,fmt:v=>Math.round(v)},
+    {label:t().mComplete,value:completeness(out),fmt:v=>v.toFixed(1)+"%"},
+    {label:t().mDup,value:dup,fmt:v=>Math.round(v)},
+    {label:t().mMs,value:r.ms,fmt:v=>v.toFixed(1)},
+    eighth];
+}
+const shownVals={};
+const reducedMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function animateBars(container){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    container.querySelectorAll(".bar-fill[data-w]").forEach(el=>{el.style.width=el.dataset.w+"%";});
+  }));
+}
+function renderDashboard(){
+  const ms=metrics();
+  $("#dashGrid").innerHTML=ms.map((m,i)=>
+    `<div class="stat"><div class="v" id="mv${i}">${esc(m.fmt(shownVals[i]??0))}</div><div class="l">${esc(m.label)}</div></div>`).join("");
+  ms.forEach((m,i)=>{
+    const from=shownVals[i]??0,to=m.value,el=$("#mv"+i);
+    if(reducedMotion()||from===to){el.textContent=m.fmt(to);shownVals[i]=to;return;}
+    const t0=performance.now();
+    const tick=now=>{const k=Math.min(1,(now-t0)/550),v=from+(to-from)*(1-Math.pow(1-k,3));
+      el.textContent=m.fmt(v);if(k<1)requestAnimationFrame(tick);else shownVals[i]=to;};
+    requestAnimationFrame(tick);
+  });
+  const stats=state.result.stats.filter(s=>s.enabled);
+  const maxR=Math.max(1,...stats.flatMap(s=>[s.rowsIn,s.rowsOut]));
+  $("#chartSteps").innerHTML=stats.length?stats.map(s=>
+    `<div class="bar-row"><span>${s.idx}. ${esc(t().stepNames[s.type])}${s.error?" ⚠":""}</span>
+     <span class="bar-track"><span class="bar-fill${s.error?" low":""}" data-w="${100*s.rowsIn/maxR}" style="display:block;width:0%"></span></span><span>${s.rowsIn} →</span></div>
+     <div class="bar-row"><span></span>
+     <span class="bar-track"><span class="bar-fill ${s.error?"low":"out"}" data-w="${100*s.rowsOut/maxR}" style="display:block;width:0%"></span></span><span>→ ${s.rowsOut}</span></div>`
+    ).join(""):`<div class="mut">${esc(t().noData)}</div>`;
+  const out=state.result.output;
+  const nulls=out.cols.map((c,i)=>({c,n:out.rows.filter(r=>r[i]===null||r[i]==="").length}));
+  const maxN=Math.max(1,...nulls.map(x=>x.n));
+  $("#chartNulls").innerHTML=nulls.length?nulls.map(x=>
+    `<div class="bar-row"><span>${esc(x.c)}</span>
+     <span class="bar-track"><span class="bar-fill ${x.n?"low":"out"}" data-w="${x.n?100*x.n/maxN:0}" style="display:block;width:0%"></span></span>
+     <span>${x.n} / ${out.rows.length}</span></div>`).join(""):`<div class="mut">${esc(t().noData)}</div>`;
+  animateBars($("#chartSteps"));animateBars($("#chartNulls"));
+}
+
+/* ---- steps UI ---- */
+function colOptions(cols,sel,allowEmpty){
+  let h=allowEmpty?`<option value="">—</option>`:"";
+  const all=sel&&!cols.includes(sel)?[...cols,sel]:cols;
+  h+=all.map(c=>`<option value="${esc(c)}" ${c===sel?"selected":""}>${esc(c)}</option>`).join("");
+  return h;
+}
+function field(label,inner){return `<div><label class="fl">${esc(label)}</label>${inner}</div>`;}
+function sel(name,options,val){
+  return `<select data-p="${name}">`+options.map(([v,l])=>
+    `<option value="${esc(v)}" ${String(v)===String(val)?"selected":""}>${esc(l)}</option>`).join("")+"</select>";
+}
+function colSel(name,cols,val,allowEmpty){
+  return `<select data-p="${name}" data-colsel="1" data-allowempty="${allowEmpty?1:0}">${colOptions(cols,val,allowEmpty)}</select>`;
+}
+function stepFields(step,colsIn){
+  const p=step.params,L=t();
+  switch(step.type){
+    case "filter":return field(L.fColumn,colSel("column",colsIn,p.column))
+      +field(L.fOp,sel("op",Object.entries(L.ops),p.op))
+      +field(L.fValue,`<input type="text" data-p="value" value="${esc(p.value)}">`);
+    case "derive":return field(L.fName,`<input type="text" data-p="name" value="${esc(p.name)}">`)
+      +field(L.fLeft,colSel("left",colsIn,p.left))
+      +field(L.fOp,sel("op",Object.entries(L.deriveOps),p.op))
+      +field(L.fRightMode,sel("rightMode",[["column",L.fRightCol],["const",L.fConst]],p.rightMode))
+      +(p.rightMode==="column"?field(L.fRight,colSel("right",colsIn,p.right))
+                               :field(L.fRight,`<input type="text" data-p="const" value="${esc(p.const)}">`));
+    case "cast":return field(L.fColumn,colSel("column",colsIn,p.column))
+      +field(L.fTo,sel("to",Object.entries(L.castTo),p.to));
+    case "fill":return field(L.fColumn,colSel("column",colsIn,p.column))
+      +field(L.fMode,sel("mode",[["constant",L.fillConst],["mean",L.fillMean],["median",L.fillMedian]],p.mode))
+      +(p.mode==="constant"?field(L.fValue,`<input type="text" data-p="value" value="${esc(p.value)}">`):"");
+    case "dedupe":return field(L.fKey,colSel("key",colsIn,p.key,true));
+    case "sort":return field(L.fColumn,colSel("column",colsIn,p.column))
+      +field(L.fDir,sel("dir",[["asc",L.asc],["desc",L.desc]],p.dir));
+    case "limit":return field(L.fN,`<input type="number" min="0" data-p="n" value="${esc(p.n)}">`);
+    case "groupby":return field(L.fGroup,colSel("group",colsIn,p.group))
+      +field(L.fAgg,colSel("agg",colsIn,p.agg))
+      +field(L.fFn,sel("fn",Object.entries(L.aggFn),p.fn));
+    case "join":return field(L.fHow,sel("how",[["left",L.leftJoin],["inner",L.inner]],p.how))
+      +field(L.fLeftKey,colSel("leftKey",colsIn,p.leftKey))
+      +field(L.fRightKey,colSel("rightKey",state.second.cols,p.rightKey));
+    case "select":return `<div style="grid-column:1/-1"><label class="fl">${esc(L.fSelect)}</label>
+      <div class="chklist">${colsIn.map(c=>
+        `<label class="chk"><input type="checkbox" data-selcol="${esc(c)}" ${(p.columns||[]).includes(c)?"checked":""}>${esc(c)}</label>`).join("")}</div></div>`;
+  }
+  return "";
+}
+function colsAtStep(idx){
+  // schema entering step idx, tracked by compute() (incl. after an error)
+  const r=state.result;
+  if(r&&r.schemas&&idx<r.schemas.length)return r.schemas[idx];
+  if(r)return r.output.cols;
+  return state.main.cols;
+}
+function renderSteps(){
+  $("#addGrid").innerHTML=`<span class="mut" style="align-self:center">${esc(t().addStep)}</span>`+
+    STEP_TYPES.map(ty=>`<button class="btn small ghost" type="button" data-add="${ty}">＋ ${esc(t().stepNames[ty])}</button>`).join("");
+  $$("#addGrid [data-add]").forEach(b=>b.onclick=()=>addStep(b.dataset.add));
+  $("#stepsList").innerHTML=state.steps.map((step,i)=>`
+   <div class="step ${step.enabled?"":"off"}${state.freshId===step.id?" fresh":""}" data-step="${step.id}">
+     <div class="step-head">
+       <span class="num">${i+1}</span><span class="tname">${esc(t().stepNames[step.type])}</span>
+       <label class="switch" title="${esc(t().disabled)}"><input type="checkbox" data-act="toggle" ${step.enabled?"checked":""}><span class="tr"></span></label>
+       <button class="iconbtn" type="button" data-act="up" aria-label="${esc(t().ariaUp)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+       <button class="iconbtn" type="button" data-act="down" aria-label="${esc(t().ariaDown)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></button>
+       <button class="iconbtn" type="button" data-act="del" aria-label="${esc(t().ariaDelete)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+       <span class="step-stats" id="ss${step.id}"></span>
+     </div>
+     <div class="step-fields">${stepFields(step,colsAtStep(i))}</div>
+     <div class="step-msg" id="sm${step.id}"></div>
+   </div>`).join("");
+  state.steps.forEach((step,i)=>{
+    const card=$(`[data-step="${step.id}"]`);
+    card.querySelectorAll("[data-act]").forEach(el=>{
+      const handler=()=>{
+        const act=el.dataset.act;
+        if(act==="toggle"){step.enabled=el.checked;log(t().logStep(`${t().stepNames[step.type]} ${el.checked?"✓":"✕"}`));renderSteps();compute();}
+        if(act==="del"){state.steps.splice(i,1);log(t().logStep("− "+t().stepNames[step.type]));renderSteps();compute();}
+        if(act==="up"&&i>0){[state.steps[i-1],state.steps[i]]=[state.steps[i],state.steps[i-1]];renderSteps();compute();}
+        if(act==="down"&&i<state.steps.length-1){[state.steps[i+1],state.steps[i]]=[state.steps[i],state.steps[i+1]];renderSteps();compute();}
+      };
+      if(el.tagName==="INPUT")el.onchange=handler;else el.onclick=handler;
+    });
+    card.querySelectorAll("[data-p]").forEach(el=>{
+      let timer=null;
+      const upd=()=>{
+        timer=null;
+        step.params[el.dataset.p]=el.dataset.p==="n"
+          ?(el.value.trim()===""?"":Number(el.value)):el.value;
+        if(el.dataset.p==="rightMode"||el.dataset.p==="mode")renderSteps();
+        compute();
+      };
+      el.addEventListener("input",()=>{
+        if(el.tagName==="SELECT"){upd();return;}
+        clearTimeout(timer);timer=setTimeout(upd,120);
+      });
+      el.addEventListener("change",()=>{clearTimeout(timer);upd();});
+    });
+    card.querySelectorAll("[data-selcol]").forEach(el=>{
+      el.onchange=()=>{
+        const cols=colsAtStep(i);
+        step.params.columns=cols.filter(c=>card.querySelector(`[data-selcol="${CSS.escape(c)}"]`)?.checked);
+        compute();
+      };
+    });
+  });
+  if(state.result)renderStepStats();
+}
+function renderStepStats(){
+  if(!state.result)return;
+  state.steps.forEach(step=>{
+    const s=state.result.stats.find(x=>x.id===step.id);
+    const el=$("#ss"+step.id),msg=$("#sm"+step.id),card=$(`[data-step="${step.id}"]`);
+    if(!el||!msg||!card)return;
+    if(!s){el.textContent="";msg.textContent="";card.classList.remove("err");return;}
+    el.textContent=`${s.rowsIn} → ${s.rowsOut} ${t().rows} · ${s.ms.toFixed(1)} ms`+
+      (s.warnings?` · ⚠ ${s.warnings} ${t().warnWord}`:"")+(step.enabled?"":` · ${t().disabled}`);
+    const bits=Object.entries(s.info).map(([k,v])=>
+      `${t().infoLabels[k]||k}=${typeof v==="number"?Math.round(v*10)/10:v}`);
+    msg.innerHTML=s.error?`<span class="bad">⚠ ${esc(t().errWord)}: ${esc(localizeError(s.error))}</span>`
+      :(bits.length?`<span class="mut">${esc(bits.join(" · "))}</span>`:"");
+    card.classList.toggle("err",!!s.error);
+  });
+}
+function refreshSelects(){
+  // update column dropdowns + select checkboxes from schema entering each step
+  state.steps.forEach((step,i)=>{
+    const card=$(`[data-step="${step.id}"]`);if(!card)return;
+    card.querySelectorAll("select[data-colsel]").forEach(selEl=>{
+      const param=selEl.dataset.p;
+      const cols=(step.type==="join"&&param==="rightKey")?state.second.cols:colsAtStep(i);
+      const cur=step.params[param]??"";
+      const html=colOptions(cols,cur,selEl.dataset.allowempty==="1");
+      if(selEl.innerHTML!==html){selEl.innerHTML=html;selEl.value=cur;}
+    });
+    if(step.type==="select"){
+      const list=card.querySelector(".chklist");
+      if(list){
+        const cols=colsAtStep(i);
+        const current=[...list.querySelectorAll("[data-selcol]")].map(el=>el.dataset.selcol);
+        if(JSON.stringify(current)!==JSON.stringify(cols)){
+          list.innerHTML=cols.map(c=>
+            `<label class="chk"><input type="checkbox" data-selcol="${esc(c)}" ${(step.params.columns||[]).includes(c)?"checked":""}>${esc(c)}</label>`).join("");
+          list.querySelectorAll("[data-selcol]").forEach(el=>{
+            el.onchange=()=>{
+              step.params.columns=colsAtStep(i).filter(c=>
+                card.querySelector(`[data-selcol="${CSS.escape(c)}"]`)?.checked);
+              compute();
+            };
+          });
+        }
+      }
+    }
+  });
+}
+
+/* ---- output / schema / quality ---- */
+function renderOutput(){
+  const out=state.result.output;
+  $("#outHint").textContent=out.cols.length?t().showing(Math.min(50,out.rows.length),out.rows.length):t().emptyOut;
+  $("#outTable").innerHTML=out.cols.length?
+    "<tr>"+out.cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>"+
+    out.rows.slice(0,50).map(r=>"<tr>"+r.map(v=>
+      v===null||v===""?`<td class="null">∅</td>`:`<td>${esc(fmt(v))}</td>`).join("")+"</tr>").join("")
+    :`<tr><td class="mut">${esc(t().emptyOut)}</td></tr>`;
+}
+function renderSchema(){
+  const out=state.result.output,L=t();
+  const head=[L.col,L.type,L.nulls,L.unique,L.min,L.max,L.mean];
+  $("#schemaTable").innerHTML="<tr>"+head.map(h=>`<th>${esc(h)}</th>`).join("")+"</tr>"+
+    out.cols.map((c,i)=>{
+      const vals=out.rows.map(r=>r[i]),nn=vals.filter(v=>v!==null&&v!=="");
+      const nums=nn.map(toNum).filter(n=>n!==null);
+      const ty=inferType(vals);
+      const stat=f=>ty==="number"&&nums.length?Math.round(f(nums)*100)/100:"—";
+      return `<tr><td><b>${esc(c)}</b></td><td>${esc(L.types[ty])}</td><td>${vals.length-nn.length}</td>
+        <td>${new Set(nn.map(typedKey)).size}</td><td>${stat(a=>a.reduce((x,y)=>y<x?y:x,a[0]))}</td>
+        <td>${stat(a=>a.reduce((x,y)=>y>x?y:x,a[0]))}</td><td>${stat(a=>a.reduce((x,y)=>x+y,0)/a.length)}</td></tr>`;
+    }).join("");
+}
+function renderQuality(){
+  const out=state.result.output,L=t();
+  const seen=new Set();let dupRows=0;
+  out.rows.forEach(r=>{const k=JSON.stringify(r.map(typedKey));if(seen.has(k))dupRows++;else seen.add(k);});
+  const constCols=[],mixedCols=[];
+  out.cols.forEach((c,i)=>{
+    const vals=out.rows.map(r=>r[i]).filter(v=>v!==null&&v!=="");
+    if(vals.length&&new Set(vals.map(typedKey)).size===1)constCols.push(c);
+    const types=new Set(vals.map(valueType).filter(Boolean));
+    if(types.size>1)mixedCols.push(`${c} (${[...types].map(x=>L.types[x]).join("/")})`);
+  });
+  $("#qualityBox").innerHTML=
+    `<div>${esc(L.qComplete)}: <b class="${completeness(out)>=95?"ok":"warn"}">${completeness(out).toFixed(1)}%</b></div>
+     <div>${esc(L.qDupRows)}: <b class="${dupRows?"warn":"ok"}">${dupRows}</b></div>
+     <div>${esc(L.qConst)}: <b>${esc(constCols.join(", ")||L.none)}</b></div>
+     <div>${esc(L.qMixed)}: <b class="${mixedCols.length?"warn":""}">${esc(mixedCols.join(", ")||L.none)}</b></div>`;
+}
+
+/* ---- exports ---- */
+function download(name,text,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain;charset=utf-8"}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),800);
+}
+function toCSV(tb){
+  const safe=v=>{
+    let str=fmt(v);
+    if(typeof v==="string"&&/^[=+\-@\t\r]/.test(str)&&!NUM_RE.test(str.trim()))
+      str="'"+str;
+    return /[",\n\r]/.test(str)?'"'+str.replace(/"/g,'""')+'"':str;
+  };
+  return [tb.cols.map(c=>safe(c)).join(","),...tb.rows.map(r=>r.map(safe).join(","))].join("\n");
+}
+function pipelineConfig(){
+  return{name:"python-etl-pipeline-studio",steps:state.steps.map(s=>({type:s.type,enabled:s.enabled,params:s.params}))};
+}
+
+/* ---- generated Python (stdlib, same semantics) ---- */
+/*PYENGINE_START*/
+const PY_ENGINE = `
+import csv, functools, io, json, math, re, statistics, sys
+from datetime import date
+
+STEP_TYPES = ["filter", "derive", "cast", "fill", "dedupe", "sort",
+              "limit", "groupby", "join", "select"]
+
+ENUMS = {
+    ("filter", "op"): ["=", "!=", ">", ">=", "<", "<=", "contains",
+                       "is-empty", "not-empty"],
+    ("derive", "op"): ["+", "-", "*", "/", "%", "concat"],
+    ("derive", "rightMode"): ["column", "const"],
+    ("cast", "to"): ["number", "text", "date", "bool"],
+    ("fill", "mode"): ["constant", "mean", "median"],
+    ("sort", "dir"): ["asc", "desc"],
+    ("groupby", "fn"): ["sum", "avg", "count", "min", "max"],
+    ("join", "how"): ["left", "inner"],
+}
+
+NUM_RE = re.compile(r"^[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?$")
+INT_RE = re.compile(r"^[+-]?\\d+$")
+
+
+class StepError(Exception):
+    pass
+
+
+# ---------- values ----------
+def convert(raw):
+    """CSV cell -> None / bool / number / string (same rule as the web UI).
+    Strict numbers only: no hex, NaN, Infinity or 1_000 underscores;
+    overflow (1e999) stays text so a cast can fail honestly."""
+    if raw is None:
+        return None
+    if not isinstance(raw, str):
+        return raw
+    s = raw.strip()
+    if s == "":
+        return None
+    low = s.lower()
+    if low in ("true", "false"):
+        return low == "true"
+    if INT_RE.match(s):
+        return int(s)
+    if NUM_RE.match(s):
+        v = float(s)
+        if math.isfinite(v):
+            return v
+    return raw
+
+
+def is_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) \\
+        and math.isfinite(v)
+
+
+def to_num(v):
+    if is_num(v):
+        return float(v)
+    if isinstance(v, bool):
+        return 1.0 if v else 0.0
+    if isinstance(v, str):
+        s = v.strip().replace(",", "")
+        if NUM_RE.match(s):
+            n = float(s)
+            return n if math.isfinite(n) else None
+    return None
+
+
+def fmt(v):
+    if v is None:
+        return ""
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (dict, list)):
+        return json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+    if isinstance(v, float):
+        if math.isnan(v):
+            return "NaN"
+        if math.isinf(v):
+            return "Infinity" if v > 0 else "-Infinity"
+        if v.is_integer():
+            return str(int(v))
+    return str(v)
+
+
+def typed_key(v):
+    """Key distinguishing null vs '' vs 1 vs '1' vs true (JS parity)."""
+    if v is None:
+        return '["null",null]'
+    if isinstance(v, bool):
+        return json.dumps(["bool", v])
+    if isinstance(v, (int, float)):
+        return json.dumps(["num", float(v)])
+    if isinstance(v, str):
+        return json.dumps(["str", v], ensure_ascii=False)
+    return json.dumps(["obj", v], ensure_ascii=False, sort_keys=True,
+                      default=str)
+
+
+def unique_cols(cols):
+    """Rename duplicate column names uniquely: a, a_2, a_3 ..."""
+    reserved = set(cols)
+    used, out = set(), []
+    for c in cols:
+        if c not in used:
+            used.add(c)
+            out.append(c)
+            continue
+        i = 2
+        while f"{c}_{i}" in used or f"{c}_{i}" in reserved:
+            i += 1
+        name = f"{c}_{i}"
+        used.add(name)
+        out.append(name)
+    return out
+
+
+_DATE_YMD = re.compile(
+    r"^(\\d{4})[-/](\\d{1,2})[-/](\\d{1,2})"
+    r"(?:[T ](\\d{1,2}):(\\d{2})(?::(\\d{2}))?)?$")
+_DATE_DMY = re.compile(
+    r"^(\\d{1,2})[-/](\\d{1,2})[-/](\\d{4})"
+    r"(?:[T ](\\d{1,2}):(\\d{2})(?::(\\d{2}))?)?$")
+
+
+def parse_date(s):
+    """Real-calendar dates only, anchored, optional explicit time suffix.
+    Formats: YYYY-MM-DD / YYYY/MM/DD / DD-MM-YYYY / DD/MM/YYYY."""
+    if not isinstance(s, str):
+        return None
+    s = s.strip()
+    m = _DATE_YMD.match(s)
+    if m:
+        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        hh, mm, ss = m.group(4), m.group(5), m.group(6)
+    else:
+        m = _DATE_DMY.match(s)
+        if not m:
+            return None
+        d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        hh, mm, ss = m.group(4), m.group(5), m.group(6)
+    if hh is not None and not (int(hh) < 24 and int(mm) < 60
+                               and (ss is None or int(ss) < 60)):
+        return None
+    try:
+        return date(y, mo, d).isoformat()
+    except ValueError:
+        return None
+
+
+# ---------- tables: {"cols": [...], "rows": [[...], ...]} ----------
+def read_csv_text(text):
+    text = text.lstrip("\\ufeff")
+    if text.strip() == "":
+        raise ValueError("input CSV is empty")
+    try:
+        raw = list(csv.reader(io.StringIO(text), strict=True))
+    except csv.Error as exc:
+        raise ValueError(f"could not parse CSV: {exc}") from None
+    # skip only truly blank lines; a structured all-empty row (,,) is kept
+    rows = [r for r in raw if len(r) > 1 or (r and r[0].strip() != "")]
+    if not rows:
+        raise ValueError("input CSV is empty")
+    width = max(len(r) for r in rows)
+    header = rows[0] + [""] * (width - len(rows[0]))
+    cols = unique_cols([
+        (c.strip() if c.strip() else
+         (f"extra_{i + 1}" if i >= len(rows[0]) else f"col_{i + 1}"))
+        for i, c in enumerate(header)])
+    out = []
+    for r in rows[1:]:
+        out.append([convert(r[i]) if i < len(r) else None
+                    for i in range(width)])
+    return {"cols": cols, "rows": out}
+
+
+def _table_from_json(data):
+    if isinstance(data, dict):
+        data = [data]
+    if not isinstance(data, list) or \\
+            any(not isinstance(o, dict) for o in data):
+        raise ValueError("JSON input must be an array of objects "
+                         "(or a single object)")
+    cols = []
+    for obj in data:
+        for k in obj:
+            if k not in cols:
+                cols.append(k)
+    cols = unique_cols(cols)
+    return {"cols": cols,
+            "rows": [[convert(obj.get(c)) if isinstance(obj.get(c), str)
+                      else obj.get(c) for c in cols] for obj in data]}
+
+
+def read_table(path):
+    with open(path, encoding="utf-8-sig") as fh:
+        text = fh.read()
+    if text.strip() == "":
+        raise ValueError(f"input file is empty: {path}")
+    low = path.lower()
+    if low.endswith(".csv"):
+        return read_csv_text(text)
+    if low.endswith(".json"):
+        try:
+            return _table_from_json(json.loads(text))
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"could not parse JSON in {path}: {exc}") from None
+    s = text.lstrip()
+    if s[:1] in "[{":
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError:
+            first = s.splitlines()[0] if s.splitlines() else ""
+            if "," in first:  # looks like CSV, e.g. header "[tag],b"
+                return read_csv_text(text)
+            raise ValueError(f"could not parse JSON in {path}") from None
+        return _table_from_json(data)
+    return read_csv_text(text)
+
+
+def _csv_safe(v):
+    """Neutralize spreadsheet formula injection in string cells."""
+    s = fmt(v)
+    if isinstance(v, str) and s[:1] in ("=", "+", "-", "@", "\\t", "\\r") \\
+            and not NUM_RE.match(s.strip()):
+        return "'" + s
+    return s
+
+
+def write_csv(table, path):
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow([_csv_safe(c) for c in table["cols"]])
+        for r in table["rows"]:
+            w.writerow([_csv_safe(v) for v in r])
+
+
+def col_idx(table, name, step_type):
+    if name not in table["cols"]:
+        raise StepError(f"{step_type}: column '{name}' not found "
+                        f"(available: {', '.join(table['cols']) or 'none'})")
+    return table["cols"].index(name)
+
+
+def clone(table):
+    return {"cols": list(table["cols"]),
+            "rows": [list(r) for r in table["rows"]]}
+
+
+def _check_enum(step_type, param, value):
+    allowed = ENUMS.get((step_type, param))
+    if allowed is not None and value not in allowed:
+        raise StepError(f"{step_type}: invalid {param} '{value}' "
+                        f"(allowed: {', '.join(allowed)})")
+    return value
+
+
+def _param_str(p, key):
+    v = p.get(key, "")
+    return "" if v is None else str(v)
+
+
+# ---------- steps: each returns (table, warnings, info) ----------
+def step_filter(t, p, second):
+    i = col_idx(t, p.get("column"), "filter")
+    op = _check_enum("filter", "op", p.get("op", "="))
+    raw = _param_str(p, "value")
+    val = convert(raw) if raw != "" else ""
+    out = []
+    for r in t["rows"]:
+        v = r[i]
+        keep = False
+        if op == "is-empty":
+            keep = v is None or v == ""
+        elif op == "not-empty":
+            keep = not (v is None or v == "")
+        elif op == "contains":
+            keep = v is not None and raw.lower() in fmt(v).lower()
+        elif v is not None:
+            a, b = to_num(v), to_num(val)
+            if a is not None and b is not None:
+                x, y = a, b
+            else:
+                x, y = fmt(v).lower(), fmt(val).lower()
+            keep = {"=": x == y, "!=": x != y, ">": x > y, ">=": x >= y,
+                    "<": x < y, "<=": x <= y}[op]
+        if keep:
+            out.append(r)
+    return {"cols": t["cols"], "rows": out}, 0, {}
+
+
+def step_derive(t, p, second):
+    li = col_idx(t, p.get("left"), "derive")
+    name = _param_str(p, "name").strip() or "derived"
+    op = _check_enum("derive", "op", p.get("op", "+"))
+    _check_enum("derive", "rightMode", p.get("rightMode", "const"))
+    ri = col_idx(t, p.get("right"), "derive") \\
+        if p.get("rightMode") == "column" else None
+    const = convert(_param_str(p, "const"))
+    t = clone(t)
+    info = {}
+    if name in t["cols"]:
+        ni = t["cols"].index(name)
+        info["overwrittenColumn"] = name
+    else:
+        t["cols"].append(name)
+        ni = len(t["cols"]) - 1
+        for r in t["rows"]:
+            r.append(None)
+    warn = 0
+    for r in t["rows"]:
+        a, b = r[li], (r[ri] if ri is not None else const)
+        if op == "concat":
+            r[ni] = ("" if a is None else fmt(a)) + \\
+                    ("" if b is None else fmt(b))
+            continue
+        x, y = to_num(a), to_num(b)
+        if x is None or y is None:
+            r[ni] = None
+            warn += 1
+            continue
+        if op in ("/", "%") and y == 0:
+            r[ni] = None
+            warn += 1
+            continue
+        if op == "+":
+            res = x + y
+        elif op == "-":
+            res = x - y
+        elif op == "*":
+            res = x * y
+        elif op == "/":
+            res = x / y
+        else:  # "%": truncated modulo, same sign rule as JS
+            res = math.fmod(x, y)
+        if not math.isfinite(res):
+            r[ni] = None
+            warn += 1
+        else:
+            r[ni] = res
+    return t, warn, info
+
+
+def step_cast(t, p, second):
+    i = col_idx(t, p.get("column"), "cast")
+    target = _check_enum("cast", "to", p.get("to", "number"))
+    t = clone(t)
+    fail = 0
+    for r in t["rows"]:
+        v = r[i]
+        if v is None:
+            continue
+        if target == "number":
+            n = to_num(v)
+            if n is None:
+                r[i] = None
+                fail += 1
+            else:
+                r[i] = n
+        elif target == "text":
+            r[i] = fmt(v)
+        elif target == "date":
+            d = parse_date(fmt(v))
+            if d is None:
+                r[i] = None
+                fail += 1
+            else:
+                r[i] = d
+        elif target == "bool":
+            s = fmt(v).lower()
+            if s in ("true", "1", "yes", "y"):
+                r[i] = True
+            elif s in ("false", "0", "no", "n"):
+                r[i] = False
+            else:
+                r[i] = None
+                fail += 1
+    return t, fail, {"castFailures": fail}
+
+
+def step_fill(t, p, second):
+    i = col_idx(t, p.get("column"), "fill")
+    mode = _check_enum("fill", "mode", p.get("mode", "constant"))
+    t = clone(t)
+    if mode in ("mean", "median"):
+        nums = [n for n in (to_num(r[i]) for r in t["rows"]) if n is not None]
+        if not nums:
+            raise StepError("fill: no numeric values to compute " + mode)
+        fill_v = statistics.fmean(nums) if mode == "mean" \\
+            else statistics.median(nums)
+        if not math.isfinite(fill_v):
+            raise StepError("fill: computed " + mode + " is not finite")
+    else:
+        raw = _param_str(p, "value")
+        if raw.strip() == "":
+            raise StepError("fill: constant value must not be empty")
+        fill_v = convert(raw)
+    filled = 0
+    for r in t["rows"]:
+        if r[i] is None or r[i] == "":
+            r[i] = fill_v
+            filled += 1
+    return t, 0, {"filled": filled}
+
+
+def step_dedupe(t, p, second):
+    key = p.get("key") or ""
+    if not isinstance(key, str):
+        raise StepError("dedupe: key must be a column name")
+    ki = col_idx(t, key, "dedupe") if key else None
+    seen, out = set(), []
+    for r in t["rows"]:
+        k = typed_key(r[ki]) if ki is not None else \\
+            json.dumps([typed_key(v) for v in r])
+        if k not in seen:
+            seen.add(k)
+            out.append(r)
+    removed = len(t["rows"]) - len(out)
+    return {"cols": t["cols"], "rows": out}, 0, {"duplicatesRemoved": removed}
+
+
+def step_sort(t, p, second):
+    i = col_idx(t, p.get("column"), "sort")
+    desc = _check_enum("sort", "dir", p.get("dir", "asc")) == "desc"
+    present = [r for r in t["rows"] if r[i] is not None and r[i] != ""]
+    missing = [r for r in t["rows"] if r[i] is None or r[i] == ""]
+
+    def cmp(ra, rb):
+        a, b = to_num(ra[i]), to_num(rb[i])
+        if a is not None and b is not None:
+            c = (a > b) - (a < b)
+        elif a is not None:
+            c = -1
+        elif b is not None:
+            c = 1
+        else:
+            x, y = fmt(ra[i]).lower(), fmt(rb[i]).lower()
+            c = (x > y) - (x < y)
+        return -c if desc else c
+
+    present.sort(key=functools.cmp_to_key(cmp))
+    return {"cols": t["cols"], "rows": present + missing}, 0, {}
+
+
+def step_limit(t, p, second):
+    raw = p.get("n")
+    if raw is None or isinstance(raw, bool) or \\
+            (isinstance(raw, str) and raw.strip() == ""):
+        raise StepError("limit: N must be a number")
+    n = to_num(raw)
+    if n is None:
+        raise StepError("limit: N must be a number")
+    n = max(0, int(n))  # int() truncates toward zero, like Math.floor for n>=0
+    if n < 0:
+        n = 0
+    return {"cols": t["cols"], "rows": t["rows"][:n]}, 0, {}
+
+
+def step_groupby(t, p, second):
+    gi = col_idx(t, p.get("group"), "groupby")
+    fn = _check_enum("groupby", "fn", p.get("fn", "sum"))
+    ai = col_idx(t, p.get("agg"), "groupby") if fn != "count" else None
+    groups, order, dropped = {}, [], 0
+    for r in t["rows"]:
+        k = typed_key(r[gi])
+        if k not in groups:
+            groups[k] = {"key": r[gi], "vals": [], "count": 0}
+            order.append(k)
+        groups[k]["count"] += 1
+        if ai is not None:
+            n = to_num(r[ai])
+            if n is not None:
+                groups[k]["vals"].append(n)
+            elif r[ai] is not None and r[ai] != "":
+                dropped += 1
+    agg_name = "row_count" if fn == "count" else f"{fn}_{p.get('agg')}"
+    cols = unique_cols([p.get("group"), agg_name] +
+                       ([] if fn == "count" else ["row_count"]))
+    rows, warn = [], dropped
+    for k in order:
+        g = groups[k]
+        if fn == "count":
+            rows.append([g["key"], g["count"]])
+            continue
+        v = g["vals"]
+        if not v:
+            agg = None
+        elif fn == "sum":
+            agg = sum(v)
+        elif fn == "avg":
+            agg = statistics.fmean(v)
+        elif fn == "min":
+            agg = min(v)
+        else:
+            agg = max(v)
+        if agg is not None and not math.isfinite(agg):
+            agg = None
+            warn += 1
+        rows.append([g["key"], agg, g["count"]])
+    info = {"groups": len(rows)}
+    if dropped:
+        info["droppedNonNumeric"] = dropped
+    return {"cols": cols, "rows": rows}, warn, info
+
+
+def step_join(t, p, second):
+    how = _check_enum("join", "how", p.get("how", "left"))
+    if not second or not second["cols"]:
+        raise StepError("join: second source is empty — load it first")
+    li = col_idx(t, p.get("leftKey"), "join")
+    ri = col_idx(second, p.get("rightKey"), "join")
+    index, dup_keys = {}, 0
+    for r in second["rows"]:
+        if r[ri] is None:
+            continue  # null keys never match and never warn
+        k = typed_key(r[ri])
+        if k in index:
+            dup_keys += 1
+        else:
+            index[k] = r
+    right_cols = []
+    for c in second["cols"]:
+        name = c
+        while name in t["cols"] or name in right_cols:
+            name = "r_" + name
+        right_cols.append(name)
+    out, matched = [], 0
+    for r in t["rows"]:
+        m = index.get(typed_key(r[li])) if r[li] is not None else None
+        if m is not None:
+            matched += 1
+            out.append(list(r) + list(m))
+        elif how == "left":
+            out.append(list(r) + [None] * len(second["cols"]))
+    info = {"joinMatched": matched, "joinLeft": len(t["rows"]),
+            "joinMatchPct": (100.0 * matched / len(t["rows"]))
+            if t["rows"] else 0.0,
+            "duplicateRightKeys": dup_keys}
+    return {"cols": list(t["cols"]) + right_cols, "rows": out}, dup_keys, info
+
+
+def step_select(t, p, second):
+    cols = p.get("columns")
+    if not isinstance(cols, list) or \\
+            any(not isinstance(c, str) for c in cols):
+        raise StepError("select: columns must be a list of column names")
+    if not cols:
+        raise StepError("select: choose at least one column")
+    idx = [col_idx(t, c, "select") for c in cols]
+    return {"cols": unique_cols(list(cols)),
+            "rows": [[r[i] for i in idx] for r in t["rows"]]}, 0, {}
+
+
+STEP_FNS = {"filter": step_filter, "derive": step_derive, "cast": step_cast,
+            "fill": step_fill, "dedupe": step_dedupe, "sort": step_sort,
+            "limit": step_limit, "groupby": step_groupby, "join": step_join,
+            "select": step_select}
+
+
+def run_pipeline(table, steps, second=None):
+    """Returns (output_table, stats_list). Raises StepError with step context;
+    stats gathered up to the failing step are attached as exc.stats and the
+    last good table as exc.last_good."""
+    cur, stats = clone(table), []
+    for pos, step in enumerate(steps):
+        if not isinstance(step, dict):
+            entry = {"step": pos + 1, "type": None, "enabled": True,
+                     "rowsIn": len(cur["rows"]), "rowsOut": len(cur["rows"]),
+                     "warnings": 0, "info": {},
+                     "error": f"step {pos + 1}: not an object"}
+            stats.append(entry)
+            err = StepError(entry["error"])
+            err.stats, err.last_good = stats, cur
+            raise err
+        stype = step.get("type")
+        entry = {"step": pos + 1, "type": stype,
+                 "enabled": bool(step.get("enabled", True)),
+                 "rowsIn": len(cur["rows"]), "rowsOut": len(cur["rows"]),
+                 "warnings": 0, "info": {}, "error": None}
+        if not entry["enabled"]:
+            stats.append(entry)
+            continue
+        params = step.get("params", {})
+        if stype not in STEP_FNS:
+            entry["error"] = f"unknown step type '{stype}'"
+        elif not isinstance(params, dict):
+            entry["error"] = f"{stype}: params must be an object"
+        if entry["error"]:
+            stats.append(entry)
+            err = StepError(entry["error"])
+            err.stats, err.last_good = stats, cur
+            raise err
+        try:
+            cur, warn, info = STEP_FNS[stype](cur, params, second)
+        except StepError as exc:
+            entry["error"] = str(exc)
+            stats.append(entry)
+            exc.stats, exc.last_good = stats, cur
+            raise
+        entry["rowsOut"] = len(cur["rows"])
+        entry["warnings"] = warn
+        entry["info"] = info
+        stats.append(entry)
+    return cur, stats
+
+
+def validate_pipeline(cfg):
+    problems = []
+    steps = cfg.get("steps") if isinstance(cfg, dict) else cfg
+    if not isinstance(steps, list):
+        return ["pipeline must be an object with a 'steps' list (or a bare list)"]
+    required = {"filter": ["column"], "derive": ["left", "name"],
+                "cast": ["column"], "fill": ["column"], "dedupe": [],
+                "sort": ["column"], "limit": ["n"], "groupby": ["group"],
+                "join": ["leftKey", "rightKey"], "select": ["columns"]}
+    str_params = {"filter": ["column"], "derive": ["left", "name", "right"],
+                  "cast": ["column"], "fill": ["column"], "dedupe": ["key"],
+                  "sort": ["column"], "limit": [], "groupby": ["group", "agg"],
+                  "join": ["leftKey", "rightKey"], "select": []}
+    for i, s in enumerate(steps, 1):
+        if not isinstance(s, dict) or s.get("type") not in STEP_TYPES:
+            problems.append(f"step {i}: unknown or missing type")
+            continue
+        stype = s["type"]
+        params = s.get("params", {})
+        if not isinstance(params, dict):
+            problems.append(f"step {i} ({stype}): params must be an object")
+            continue
+        if "enabled" in s and not isinstance(s["enabled"], bool):
+            problems.append(f"step {i} ({stype}): enabled must be true/false")
+        for req in required[stype]:
+            if req not in params or params[req] in ("", None, []):
+                problems.append(f"step {i} ({stype}): missing param '{req}'")
+        for key in str_params[stype]:
+            if key in params and params[key] is not None and \\
+                    not isinstance(params[key], str):
+                problems.append(f"step {i} ({stype}): param '{key}' "
+                                "must be a string")
+        for (et, param), allowed in ENUMS.items():
+            if et == stype and param in params and \\
+                    params[param] not in allowed:
+                problems.append(
+                    f"step {i} ({stype}): invalid {param} "
+                    f"'{params[param]}' (allowed: {', '.join(allowed)})")
+        if stype == "groupby" and params.get("fn", "sum") != "count" \\
+                and not params.get("agg"):
+            problems.append(f"step {i} (groupby): missing param 'agg'")
+        if stype == "derive" and params.get("rightMode") == "column" \\
+                and not params.get("right"):
+            problems.append(f"step {i} (derive): missing param 'right'")
+        if stype == "select" and "columns" in params:
+            cols = params["columns"]
+            if not isinstance(cols, list) or \\
+                    any(not isinstance(c, str) for c in cols):
+                problems.append(f"step {i} (select): columns must be a "
+                                "list of strings")
+        if stype == "limit" and "n" in params:
+            raw = params["n"]
+            if raw is None or isinstance(raw, bool) or \\
+                    (isinstance(raw, str) and raw.strip() == "") or \\
+                    to_num(raw) is None:
+                problems.append(f"step {i} (limit): n must be a finite number")
+        if stype == "fill" and params.get("mode", "constant") == "constant" \\
+                and str(params.get("value", "")).strip() == "":
+            problems.append(f"step {i} (fill): constant value must not be empty")
+    return problems
+
+
+def main():
+    if len(sys.argv) < 3:
+        print("usage: python3 pipeline.py input.csv output.csv [join.csv]")
+        return 2
+    problems = validate_pipeline(PIPELINE)
+    if problems:
+        for p in problems:
+            print("INVALID:", p, file=sys.stderr)
+        return 2
+    try:
+        main_t = read_table(sys.argv[1])
+        second = read_table(sys.argv[3]) if len(sys.argv) > 3 else None
+    except OSError as exc:
+        print("ERROR: cannot read input file:", exc, file=sys.stderr)
+        return 2
+    except (ValueError, UnicodeDecodeError) as exc:
+        print("ERROR: invalid input data:", exc, file=sys.stderr)
+        return 2
+    try:
+        out, stats = run_pipeline(main_t, PIPELINE["steps"], second)
+    except StepError as exc:
+        for s in exc.stats:
+            print("step", s["step"], str(s["type"]) + ":", s["rowsIn"], "->",
+                  s["rowsOut"], "rows",
+                  ("warnings=" + str(s["warnings"])) if s["warnings"] else "",
+                  ("ERROR: " + s["error"]) if s["error"] else "")
+        print("Pipeline stopped:", exc, file=sys.stderr)
+        return 1
+    for s in stats:
+        print("step", s["step"], str(s["type"]) + ":", s["rowsIn"], "->",
+              s["rowsOut"], "rows",
+              ("warnings=" + str(s["warnings"])) if s["warnings"] else "",
+              ", ".join(k + "=" + str(v) for k, v in s["info"].items()))
+    try:
+        write_csv(out, sys.argv[2])
+    except OSError as exc:
+        print("ERROR: cannot write output file:", exc, file=sys.stderr)
+        return 2
+    print("wrote", len(out["rows"]), "rows x", len(out["cols"]),
+          "cols to", sys.argv[2])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+`;
+/*PYENGINE_END*/
+function pyLiteral(v,ind){
+  ind=ind||"";
+  if(v===null||v===undefined)return "None";
+  if(v===true)return "True"; if(v===false)return "False";
+  if(typeof v==="number")return isFinite(v)?String(v):(isNaN(v)?"float('nan')":v>0?"float('inf')":"float('-inf')");
+  if(typeof v==="string")return JSON.stringify(v);
+  if(Array.isArray(v))return "["+v.map(x=>pyLiteral(x,ind+"  ")).join(", ")+"]";
+  return "{\n"+Object.entries(v).map(([k,val])=>ind+"  "+JSON.stringify(k)+": "+pyLiteral(val,ind+"  ")).join(",\n")+"\n"+ind+"}";
+}
+function generatePython(){
+  const cfg=pyLiteral(pipelineConfig());
+  return "#!/usr/bin/env python3\n"
+    +"# Generated by Python ETL Pipeline Studio — المبرمج مرتضى / Programmer Mortada\n"
+    +"# Usage: python3 pipeline.py input.csv output.csv [join.csv]\n"
+    +"PIPELINE = "+cfg+"\n"
+    +PY_ENGINE;
+}
+
+/* ---- sources & preset ---- */
+function loadSource(which,text,label,isSample){
+  try{
+    const tb=parseData(text);
+    state[which]=tb;
+    state[which+"Sample"]=!!isSample;
+    $(which==="main"?"#mainInput":"#secondInput").value=text;
+    log(t().logLoaded(label||(which==="main"?t().mainName:t().secondName),tb.rows.length,tb.cols.length));
+  }catch(e){
+    const meta=$(which==="main"?"#mainMeta":"#secondMeta");
+    meta.innerHTML=`<span class="bad">${esc(t().parseErr+e.message)}</span>`+
+      (state[which+"Sample"]?` · ${esc(t().sampleTag)}`:"");
+    log(t().parseErr+e.message);return false;
+  }
+  renderSourceMeta();renderSteps();compute();return true;
+}
+function renderSourceMeta(){
+  const m=(tb,tag)=>tb.cols.length?
+    `${tb.rows.length} ${t().rows} × ${tb.cols.length} ${t().cols} · ${tb.cols.join(", ")}${tag?" · "+tag:""}`
+    :t().noData;
+  $("#mainMeta").textContent=m(state.main,state.mainSample?t().sampleTag:"");
+  $("#secondMeta").textContent=m(state.second,state.secondSample?t().sampleTag:"");
+}
+function applyPreset(){
+  state.mainSample=true;state.secondSample=true;
+  state.main=parseData(SAMPLE_ORDERS);state.second=parseData(SAMPLE_CUSTOMERS);
+  $("#mainInput").value=SAMPLE_ORDERS;$("#secondInput").value=SAMPLE_CUSTOMERS;
+  state.steps=[
+    {id:uid++,type:"derive",enabled:true,params:{name:"total",left:"qty",op:"*",rightMode:"column",right:"price",const:""}},
+    {id:uid++,type:"filter",enabled:true,params:{column:"status",op:"!=",value:"cancelled"}},
+    {id:uid++,type:"join",enabled:true,params:{how:"left",leftKey:"customer_id",rightKey:"id"}},
+    {id:uid++,type:"groupby",enabled:true,params:{group:"region",agg:"total",fn:"sum"}}];
+  log(t().logPreset);renderSourceMeta();renderSteps();compute();
+}
+
+/* ---- i18n ---- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  $("#langBtn").textContent=lang==="ar"?"English":"العربية";
+  $$("[data-i18n]").forEach(el=>{const v=t()[el.dataset.i18n];if(typeof v==="string")el.textContent=v;});
+  $("#btnSampleOrders").textContent="🧪 "+t().sampleOrders;
+  $("#btnSampleCustomers").textContent="🧪 "+t().sampleCustomers;
+  $("#btnPreset").textContent="▶ "+t().preset;
+  $("#btnClearSteps").textContent=t().clearSteps;
+  $("#btnLoadMain").textContent=t().load;$("#btnLoadSecond").textContent=t().load;
+  $("#btnCsv").textContent="⬇ "+t().expCsv;$("#btnJson").textContent="⬇ "+t().expJson;
+  $("#btnPipeExport").textContent="⬇ "+t().expPipe;
+  $("#btnGenCode").textContent="🐍 "+t().genCode;$("#btnCopyCode").textContent=t().copyCode;$("#btnDlCode").textContent=t().dlCode;
+  $("#sabInput").placeholder=t().askSab;$("#sabClose").setAttribute("aria-label",t().ariaClose);
+  renderSourceMeta();renderSteps();if(state.result)compute();renderLog();renderQuick();
+}
+
+/* ---- Sabouna AI assistant ---- */
+const sabHistory=[];
+function sabSay(text,who){
+  const d=document.createElement("div");d.className="msg "+(who||"bot");d.textContent=text;
+  $("#sabMsgs").appendChild(d);$("#sabMsgs").scrollTop=1e9;return d;
+}
+function renderQuick(){
+  $("#sabQuick").innerHTML=t().quickQ.map(q=>`<button type="button">${esc(q)}</button>`).join("");
+  $$("#sabQuick button").forEach(b=>b.onclick=()=>askSab(b.textContent));
+}
+function localAnswer(q){
+  const s=q.toLowerCase(),ar=lang==="ar",r=state.result,out=r.output;
+  const has=(...ws)=>ws.some(w=>s.includes(w));
+  if(has("ما هذا","what is this","المشروع","project")&&has("ما","what","عن","about"))
+    return ar?"هذا استوديو خطوط بيانات ETL ببايثون من المبرمج مرتضى: حمّل CSV/JSON، ابنِ خطوات (تصفية، اشتقاق، تحويل، تعبئة، إزالة تكرار، فرز، تجميع، ربط، اختيار أعمدة) وكلها تُحسب فعلياً على بياناتك هنا في المتصفح، ثم صدّر النتيجة أو ولّد كود بايثون يعمل بنفس الخطوات."
+             :"This is the Python ETL Pipeline Studio by Programmer Mortada: load CSV/JSON, build steps (filter, derive, cast, fill, dedupe, sort, group-by, join, select) that really compute on your data in the browser, then export the result or generate Python code implementing the same steps.";
+  if(has("لوحة","dashboard","مؤشر"))
+    return ar?`لوحة التحكم تعرض 8 مؤشرات محسوبة الآن من بياناتك: إدخال ${state.main.rows.length} صف، مخرجات ${out.rows.length} صف × ${out.cols.length} عمود، ${state.steps.filter(x=>x.enabled).length} خطوات مفعّلة، اكتمال ${completeness(out).toFixed(1)}%، وزمن تنفيذ ${r.ms.toFixed(1)}ms. الرسوم تعرض صفوف كل خطوة والقيم الفارغة في كل عمود مخرجات.`
+             :`The dashboard shows 8 metrics computed now from your data: ${state.main.rows.length} input rows, ${out.rows.length} output rows x ${out.cols.length} cols, ${state.steps.filter(x=>x.enabled).length} active steps, ${completeness(out).toFixed(1)}% completeness, ${r.ms.toFixed(1)}ms execution. Charts show rows per step and nulls per output column.`;
+  if(has("ربط","join"))
+    return ar?"الربط Join: حمّل المصدر الثاني (مثلاً عيّنة العملاء)، أضف خطوة ربط، اختر مفتاح اليسار من بياناتك ومفتاح اليمين من المصدر الثاني، ونوع الربط: أيسر يبقي كل صفوفك، داخلي يبقي المتطابقة فقط. مفاتيح يمين مكررة: يُستخدم أول تطابق وتُحسب تحذيرات، والأعمدة المتعارضة تُسبق بـ r_."
+             :"Join: load the second source (e.g. sample customers), add a Join step, pick the left key from your data and the right key from the second source, and the type: Left keeps all your rows, Inner keeps only matches. Duplicate right keys use the first match and count as warnings; colliding columns get an r_ prefix.";
+  if(has("تجميع","group"))
+    return ar?"التجميع Group-By: اختر عمود التجميع وعموداً رقمياً ودالة (مجموع/متوسط/عدد/أدنى/أعلى). المخرجات صف لكل مجموعة مع عمود row_count (عدد صفوف المجموعة). جرّب المثال الجاهز: مجموع total حسب region."
+             :"Group-By: pick a group column, a numeric aggregate column and a function (sum/avg/count/min/max). Output is one row per group plus a row_count column (rows per group). Try the preset: sum of total by region.";
+  if(has("اشتقاق","derive","عمود جديد"))
+    return ar?"الاشتقاق Derive يصنع عموداً جديداً من عمود أيسر وعملية (+ − × ÷ % أو دمج نصي) وطرف أيمن عمود أو ثابت. القسمة على صفر أو قيم غير رقمية تعطي قيمة فارغة مع عدّ تحذيرات — لا ينهار الخط أبداً."
+             :"Derive creates a new column from a left column, an operator (+ - * / % or text concat) and a right column or constant. Division by zero or non-numeric values yield null with a warning count — the pipeline never crashes.";
+  if(has("تصفية","filter"))
+    return ar?"التصفية Filter: عمود + عملية (= ≠ > ≥ < ≤ يحتوي فارغ/غير فارغ) + قيمة. المقارنة رقمية عندما يكون الطرفان رقميين."
+             :"Filter: column + operator (= != > >= < <= contains is-empty/not-empty) + value. Comparison is numeric when both sides are numeric.";
+  if(has("كم صف","how many","مخرجات","output rows","صفوف"))
+    return ar?`حالياً: الإدخال ${state.main.rows.length} صف، والمخرجات ${out.rows.length} صف × ${out.cols.length} عمود (${out.cols.join("، ")||"لا أعمدة"}) بعد ${state.steps.filter(x=>x.enabled).length} خطوات مفعّلة.`
+             :`Right now: ${state.main.rows.length} input rows, ${out.rows.length} output rows x ${out.cols.length} cols (${out.cols.join(", ")||"no columns"}) after ${state.steps.filter(x=>x.enabled).length} active steps.`;
+  if(has("اكتمال","completeness","فارغ","null","جودة","quality"))
+    return ar?`اكتمال المخرجات ${completeness(out).toFixed(1)}% (خلايا غير فارغة). أعمدة فيها فراغات: ${out.cols.map((c,i)=>[c,out.rows.filter(rw=>rw[i]===null).length]).filter(x=>x[1]).map(x=>x[0]+": "+x[1]).join("، ")||"لا شيء"}. استخدم خطوة تعبئة مفقود Fill لمعالجتها بثابت أو متوسط أو وسيط.`
+             :`Output completeness is ${completeness(out).toFixed(1)}% (non-null cells). Columns with nulls: ${out.cols.map((c,i)=>[c,out.rows.filter(rw=>rw[i]===null).length]).filter(x=>x[1]).map(x=>x[0]+": "+x[1]).join(", ")||"none"}. Use a Fill step (constant/mean/median) to fix them.`;
+  if(has("تصدير","export","كود","python","بايثون"))
+    return ar?"من قسم المخرجات صدّر CSV أو JSON أو إعداد الخط JSON (قابل للاستيراد لاحقاً). ومن قسم الكود ولّد سكربت بايثون حقيقياً ينفّذ خطواتك: python3 pipeline.py input.csv output.csv [join.csv]."
+             :"From the output section export CSV, JSON or the pipeline JSON config (re-importable). From the code section generate a real Python script implementing your steps: python3 pipeline.py input.csv output.csv [join.csv].";
+  if(has("من صنع","من طور","who made","who built","مطور","صانع"))
+    return ar?"صانعي ومطوّري هو المبرمج مرتضى، وهذا المشروع أيضاً من صنعه.":"My maker and developer is Programmer Mortada, and he built this project too.";
+  if(has("اسمك","your name","من أنت","who are you"))
+    return ar?"أنا صابونة AI 🔴 مساعدك داخل هذا المشروع.":"I am Sabouna AI 🔴 your assistant inside this project.";
+  if(has("خطوات","steps","كيف أستخدم","how to use","استخدام"))
+    return ar?"١) حمّل بياناتك أو العيّنة. ٢) أضف خطوات من أزرار الإضافة ورتّبها بالأسهم. ٣) راقب لوحة التحكم والمخرجات تتحدث فوراً. ٤) صدّر CSV/JSON أو ولّد كود بايثون. كل خطوة تعرض صفوفها الداخلة/الخارجة وتحذيراتها."
+             :"1) Load your data or the sample. 2) Add steps with the add buttons and reorder with arrows. 3) Watch the dashboard and output update live. 4) Export CSV/JSON or generate Python code. Each step shows its rows in/out and warnings.";
+  return null;
+}
+async function askSab(q){
+  q=(q||"").trim();if(!q)return;
+  sabSay(q,"me");$("#sabInput").value="";
+  const local=localAnswer(q);
+  if(local){sabSay(local);return;} // live-data answers stay on this device
+  const thinking=sabSay(t().thinking);thinking.classList.add("thinking");
+  const ctl=new AbortController();
+  const timer=setTimeout(()=>ctl.abort(),20000);
+  try{
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+      method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,
+      body:JSON.stringify({message:q,project:"python-etl-pipeline-studio",lang,history:sabHistory.slice(-10)})});
+    const data=await res.json().catch(()=>({}));
+    thinking.remove();
+    if(data.reply){sabSay(data.reply);sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply});}
+    else sabSay(data.error||t().unavail);
+  }catch(e){thinking.remove();sabSay(t().unavail);}
+  finally{clearTimeout(timer);}
+}
+
+/* ---- wire up ---- */
+$("#langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";applyLang();log(t().logLang);};
+$("#btnSampleOrders").onclick=()=>loadSource("main",SAMPLE_ORDERS,t().sampleOrders,true);
+$("#btnSampleCustomers").onclick=()=>loadSource("second",SAMPLE_CUSTOMERS,t().sampleCustomers,true);
+$("#btnPreset").onclick=applyPreset;
+$("#btnClearSteps").onclick=()=>{state.steps=[];renderSteps();compute();log(t().clearSteps);};
+$("#btnLoadMain").onclick=()=>loadSource("main",$("#mainInput").value);
+$("#btnLoadSecond").onclick=()=>loadSource("second",$("#secondInput").value);
+const fileTo=(inputId,fn)=>{$(inputId).onchange=e=>{const f=e.target.files[0];if(!f)return;
+  f.text().then(txt=>fn(txt,f.name));e.target.value="";};};
+fileTo("#fileMain",txt=>loadSource("main",txt));
+fileTo("#fileSecond",txt=>loadSource("second",txt));
+fileTo("#filePipe",txt=>{
+  try{
+    const cfg=JSON.parse(txt);
+    const problems=validatePipeline(cfg);
+    if(problems.length)throw new Error(problems.join("; "));
+    const steps=Array.isArray(cfg)?cfg:cfg.steps;
+    state.steps=steps.map(s=>({id:uid++,type:s.type,enabled:s.enabled!==false,params:s.params||{}}));
+    log(t().logImport);renderSteps();compute();
+  }catch(e){log(t().importErr+e.message);}
+});
+$("#btnCsv").onclick=()=>{download("etl_output.csv",toCSV(state.result.output),"text/csv;charset=utf-8");log(t().logExport("CSV"));};
+$("#btnJson").onclick=()=>{
+  const out=state.result.output;
+  const ucols=uniqueCols(out.cols);
+  download("etl_output.json",JSON.stringify(out.rows.map(r=>Object.fromEntries(ucols.map((c,i)=>[c,r[i]]))),
+    (k,v)=>typeof v==="number"&&!isFinite(v)?String(v):v,2),"application/json");
+  log(t().logExport("JSON"));};
+$("#btnPipeExport").onclick=()=>{download("pipeline.json",JSON.stringify(pipelineConfig(),null,2),"application/json");log(t().logExport("pipeline.json"));};
+$("#btnGenCode").onclick=()=>{$("#codeBox").textContent=generatePython();log(t().logCode);};
+$("#btnCopyCode").onclick=async()=>{
+  if(!$("#codeBox").textContent)$("#codeBox").textContent=generatePython();
+  try{await navigator.clipboard.writeText($("#codeBox").textContent);
+    $("#btnCopyCode").textContent=t().copied;setTimeout(applyLang,1200);}catch(e){}
+};
+$("#btnDlCode").onclick=()=>{download("pipeline.py",generatePython(),"text/x-python");log(t().logExport("pipeline.py"));};
+
+/* Sabouna ball: eyes follow pointer/touch */
+const ball=$("#sabBall"),pupils=$$("#sabBall .pupil");
+function moveEyes(x,y){
+  const r=ball.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,k=Math.min(3.2,d/40);
+  pupils.forEach(p=>p.style.transform=`translate(${dx/d*k}px,${dy/d*k}px)`);
+}
+addEventListener("pointermove",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("pointerdown",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("touchstart",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+addEventListener("touchmove",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+ball.onclick=()=>{
+  const panel=$("#sabPanel"),open=panel.classList.toggle("open");
+  if(open&&!$("#sabMsgs").children.length)sabSay(t().sabHello);
+  if(open)$("#sabInput").focus();
+};
+$("#sabClose").onclick=()=>$("#sabPanel").classList.remove("open");
+$("#sabForm").onsubmit=e=>{e.preventDefault();askSab($("#sabInput").value);};
+
+/* init: sample data + preset so first open shows a real computed dashboard */
+applyPreset();
+applyLang();
+$("#codeBox").textContent=generatePython();
+</script>
+</body>
+</html>
