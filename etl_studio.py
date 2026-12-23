@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """استوديو خطوط بيانات ETL ببايثون | Python ETL Pipeline Studio — CLI
-المبرمج مرتضى / Programmer Mortada
+المطور مرتضى / Developer Mortada
 
 Stdlib-only ETL engine with the same step semantics as the web studio:
 filter, derive, cast, fill, dedupe, sort, limit, groupby, join, select.
@@ -865,7 +865,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(
         prog="etl_studio.py",
         description="Python ETL Pipeline Studio CLI — "
-                    "المبرمج مرتضى / Programmer Mortada")
+                    "المطور مرتضى / Developer Mortada")
     sub = ap.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("demo", help="write sample CSVs + pipeline and run them")
     d.add_argument("outdir", nargs="?", default="etl_demo")

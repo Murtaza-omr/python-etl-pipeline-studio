@@ -1,6 +1,6 @@
 # استوديو خطوط بيانات ETL ببايثون | Python ETL Pipeline Studio
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
 
 - ▶️ المعاينة / Preview: https://murtaza-omr.github.io/python-etl-pipeline-studio/
 - 📦 المستودع / Repository: https://github.com/Murtaza-omr/python-etl-pipeline-studio
@@ -74,4 +74,4 @@ Same step semantics as the web UI, prints per-step rows, clear exit codes (0 ok,
 - Phone: [+17633422732](tel:+17633422732)
 - Phone: [+447576061496](tel:+447576061496)
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
